@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lockeAccounts/{userId} {
+      function owner() { return request.auth != null && request.auth.uid == userId; }
+      function validGame() {
+        return request.resource.data.keys().hasOnly(['stateJson', 'revision', 'updatedAt'])
+          && request.resource.data.stateJson is string
+          && request.resource.data.stateJson.size() <= 800000
+          && request.resource.data.revision is int
+          && request.resource.data.revision >= 0
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow create: if owner() && validGame() && request.resource.data.revision == 0;
+      allow update: if owner() && validGame() && request.resource.data.revision == resource.data.revision + 1;
+      allow list, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
