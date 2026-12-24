@@ -1,5 +1,5 @@
 "use strict";
-import * as cloud from './cloud.js';
+import * as cloud from './cloud.js?v=2.1';
 const KEY="locke-lab-v1", $=s=>document.querySelector(s), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const DEFAULT_EVENTS=["Vida extra","Cambia un miembro del equipo","Captura adicional","Pierde una vida","Intercambio libre","Sin efecto","Prohibido usar objetos en el próximo combate","Elige un tipo para tu próxima captura"];
 const newPlayer=(name,lives=10)=>({id:uid(),name,lives,medals:0,captures:[],log:[]});
@@ -7,7 +7,9 @@ function fresh(name="Jugador 1"){const p=newPlayer(name);return {name:"Mi Megalo
 function valid(x){return x&&typeof x.name==="string"&&["Randomlocke","Megalocke"].includes(x.mode)&&Number.isInteger(x.maxLives)&&x.maxLives>0&&Number.isInteger(x.goal)&&x.goal>0&&Array.isArray(x.players)&&x.players.length>0&&x.players.every(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&Number.isInteger(p.lives)&&p.lives>=0&&p.lives<=x.maxLives&&Number.isInteger(p.medals)&&p.medals>=0&&p.medals<=x.goal&&Array.isArray(p.captures)&&p.captures.filter(c=>c.status==="team").length<=6&&p.captures.every(c=>c&&typeof c.id==="string"&&typeof c.name==="string"&&typeof c.route==="string"&&Number.isInteger(c.level)&&c.level>=1&&c.level<=100&&["team","box","dead","missed"].includes(c.status))&&Array.isArray(p.log)&&p.log.every(l=>l&&typeof l.text==="string"&&typeof l.time==="string"))&&Array.isArray(x.events)&&x.events.length>=2&&x.events.length<=20&&x.events.every(e=>typeof e==="string"&&e.trim())&&Array.isArray(x.rolls)&&x.rolls.every(r=>r&&typeof r.player==="string"&&typeof r.text==="string"&&typeof r.time==="string")&&new Set(x.players.map(p=>p.id)).size===x.players.length}
 let state = null, account = null, session = null, authGeneration = 0, pendingName = '';
 function legacyState(){try{const v=JSON.parse(localStorage.getItem(KEY));return valid(v)?v:null}catch{return null}}
-function signedIn(){return !!session && !!state && !$("#app-shell").hidden}
+function lockGame(){const shell=$("#app-shell");shell.hidden=true;shell.inert=true;shell.style.setProperty("display","none","important")}
+function unlockGame(){const shell=$("#app-shell");shell.hidden=false;shell.inert=false;shell.style.removeProperty("display")}
+function signedIn(){return !!session && !!state && !$("#app-shell").hidden && !$("#app-shell").inert}
 let page="inicio", toastTimer, spinning=false, rotation=0, spinTimer;const navs=[["inicio","◈","Resumen","Centro de mando"],["equipo","▦","Equipo","Mi equipo"],["capturas","◎","Capturas","Registro de capturas"],["ruleta","✧","Ruleta","Ruleta de eventos"],["ranking","♜","Clasificación","Clasificación"],["ajustes","⚙","Ajustes","Ajustes de partida"]];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const player=()=>state.players.find(p=>p.id===state.active)||state.players[0];
@@ -72,7 +74,7 @@ window.addEventListener("hashchange",()=>{if(!signedIn())return;const p=location
 let authMode='login', authBusy=false;
 const gate=$("#account-gate"), form=$("#account-form"), authMsg=$("#account-message");
 function message(text,error=false){authMsg.textContent=text;authMsg.classList.toggle('error',error)}
-function showGate(title,intro,actions=false){gate.hidden=false;$("#app-shell").hidden=true;form.hidden=true;$("#account-title").textContent=title;$("#account-intro").textContent=intro;$("#account-load-actions").hidden=!actions;message('')}
+function showGate(title,intro,actions=false){gate.hidden=false;lockGame();form.hidden=true;$("#account-title").textContent=title;$("#account-intro").textContent=intro;$("#account-load-actions").hidden=!actions;message('')}
 function setMode(mode){
   authMode=mode;const reg=mode==='register', reset=mode==='recover';
   showGate(reg?'Crea tu cuenta':reset?'Recupera tu contraseña':'Bienvenido a Locke Lab',reg?'Guarda tu aventura y accede desde cualquier dispositivo.':reset?'Te enviaremos un enlace al correo de tu cuenta.':'Inicia sesión para continuar con tu partida.');
@@ -81,7 +83,7 @@ function setMode(mode){
 function busy(value){authBusy=value;for(const control of form.elements)control.disabled=value}
 function authError(e){const code=e?.code;return ({'auth/invalid-email':'El correo no tiene un formato válido.','auth/email-already-in-use':'Ese correo no está disponible. Prueba a iniciar sesión.','auth/weak-password':'Escoge una contraseña más fuerte (mínimo 8 caracteres).','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/network-request-failed':'Sin conexión. Comprueba Internet e inténtalo otra vez.','auth/operation-not-allowed':'El acceso con correo y contraseña todavía no está activado en Firebase.','auth/invalid-api-key':'La configuración de Firebase no es válida.'})[code]||'No se pudo completar la operación. Inténtalo de nuevo.'}
 function clearGame(){
-  authGeneration++;session=null;state=null;clearTimeout(spinTimer);spinning=false;rotation=0;modalHandler=null;$("#view").replaceChildren();$("#nav").replaceChildren();$("#player").replaceChildren();$("#account-user").textContent='';$("#toast").classList.remove('show');if($("#modal").open)$("#modal").close();$("#app-shell").hidden=true;
+  authGeneration++;session=null;state=null;clearTimeout(spinTimer);spinning=false;rotation=0;modalHandler=null;$("#view").replaceChildren();$("#nav").replaceChildren();$("#player").replaceChildren();$("#account-user").textContent='';$("#toast").classList.remove('show');if($("#modal").open)$("#modal").close();lockGame();
 }
 async function openUser(user){
   clearGame();account=user;const gen=authGeneration;
@@ -92,7 +94,7 @@ async function openUser(user){
     if(gen!==authGeneration||account?.uid!==user.uid)return;
     if(!valid(result.state))throw new Error('partida-invalida');
     state=result.state;session={uid:user.uid,revision:result.revision,pending:0,failed:null,queue:Promise.resolve(),latest:state};
-    $("#account-user").textContent=pendingName||cloud.userLabel(user);$("#app-shell").hidden=false;gate.hidden=true;
+    $("#account-user").textContent=pendingName||cloud.userLabel(user);unlockGame();gate.hidden=true;
     page=navs.some(n=>n[0]===location.hash.slice(1))?location.hash.slice(1):"inicio";
     syncStatus('Guardado online');render();
   }catch(e){if(gen!==authGeneration)return;showGate('No se pudo cargar la partida','Tu cuenta sigue abierta. Tus datos no se han sobrescrito.',true);message(e?.code==='permission-denied'?'Comprueba las reglas de seguridad de Firestore.':e?.message==='partida-invalida'?'El guardado no es válido. No se modificará automáticamente.':'Comprueba tu conexión e inténtalo de nuevo.',true)}
