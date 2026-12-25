@@ -5,6 +5,33 @@ import {LEVEL,catalog,newBattle,getSeed,choices,advance,battleResult,randomTeam,
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const translate=(cat,x)=>{const key=id(x);if(cat==='moves'&&key.startsWith('hiddenpower')&&key!=='hiddenpower'){let type=Object.keys(typeEs).find(t=>id(t)===key.slice(11));if(type)return 'Poder Oculto ('+typeEs[type]+')'}return nombres[cat][key]||x;};
+// A single formatter for the combat narration and its history.
+export function itemMessage(a){
+ const t=a[1],who=String(a[2]||'').replace(/^p[12][a-z]?: /,''),item=translate('items',a[3]||''),from=a.find(x=>x.startsWith('[from] '))?.slice(7)||'',source=a.find(x=>x.startsWith('[of] '))?.slice(5).replace(/^p[12][a-z]?: /,'')||'',move=a.find(x=>x.startsWith('[move] '))?.slice(7)||'';
+ if(t==='-enditem'){
+  if(from==='move: Knock Off')return who+' perdió el objeto '+item+' por '+translate('moves','Knock Off')+'.';
+  if(id(a[3])==='airballoon')return '¡Explotó el '+item+' de '+who+'!';
+  if(from==='move: Incinerate')return '¡'+item+' de '+who+' se quemó!';
+  if(from==='stealeat')return (source||'El rival')+' se comió la '+item+' de '+who+(move?' con '+translate('moves',move):'')+'.';
+  // The receiving event names both Pokémon for theft, so do not narrate it twice.
+  if(from==='move: Thief'||from==='move: Covet')return '';
+  if(from==='move: Trick'||from==='move: Switcheroo')return who+' perdió el objeto '+item+'.';
+  if(a.includes('[eat]'))return who+' consumió '+item+'.';
+  if(from.startsWith('move: '))return who+' perdió el objeto '+item+' por '+translate('moves',from.slice(6))+'.';
+  if(a.includes('[silent]'))return '';
+  return who+' usó '+item+'.';
+ }
+ if(t==='-item'){
+  if(from==='move: Thief'||from==='move: Covet'||from==='ability: Magician'||from==='ability: Pickpocket')return who+' robó '+item+(source?' a '+source:'')+'.';
+  if(from==='move: Trick'||from==='move: Switcheroo')return who+' recibió '+item+' por '+translate('moves',from.slice(6))+'.';
+  if(from==='move: Recycle'||from==='ability: Harvest'||from==='ability: Pickup')return who+' recuperó '+item+'.';
+  if(from==='move: Bestow')return who+' recibió '+item+(source?' de '+source:'')+'.';
+  if(from==='ability: Frisk')return (source||'El rival')+' descubrió que '+who+' lleva '+item+'.';
+  if(a.includes('[silent]'))return '';
+  return who+' tiene '+item+'.';
+ }
+ return '';
+}
 const typeEs={Normal:'Normal',Fire:'Fuego',Water:'Agua',Electric:'Eléctrico',Grass:'Planta',Ice:'Hielo',Fighting:'Lucha',Poison:'Veneno',Ground:'Tierra',Flying:'Volador',Psychic:'Psíquico',Bug:'Bicho',Rock:'Roca',Ghost:'Fantasma',Dragon:'Dragón',Dark:'Siniestro',Steel:'Acero',Fairy:'Hada'};
 const colors={Normal:'#a8a398',Fire:'#ed744b',Water:'#5a97f5',Electric:'#e8c446',Grass:'#68b465',Ice:'#72d5de',Fighting:'#d45b62',Poison:'#bd77cc',Ground:'#d5b16a',Flying:'#9aa9ef',Psychic:'#ef72a5',Bug:'#a8bf50',Rock:'#c3ae63',Ghost:'#9275c9',Dragon:'#8f83f0',Dark:'#74676a',Steel:'#9bb8c7',Fairy:'#ef9fc6'};
 const statEs={brn:'Quemado',par:'Paralizado',slp:'Dormido',frz:'Congelado',psn:'Envenenado',tox:'Intoxicado',fnt:'Debilitado'};
@@ -62,8 +89,8 @@ export function mountRetos(root,ctx){
  function seenEnemy(){const seen=[];for(const a of eventRows(battle.log)){if((a[1]==='switch'||a[1]==='drag')&&String(a[2]).startsWith('p2')){const name=whoOf(a[2]);if(!seen.some(x=>x.name===name)){const spec=sim.Dex.forGen(6).species.get(String(a[3]).split(',')[0]);seen.push({name,spec})}}}
  return '<div class="retro-seen" aria-label="Pokémon del rival que han aparecido">'+seen.map(x=>{const mon=battle.p2.pokemon.find(p=>p.name===x.name);const sprite=spriteSources({species:x.spec},champ.id,false,true);return '<img class="'+(mon?.fainted?'faint':'')+'" src="'+e(sprite.src)+'" alt="'+e(x.name)+'" width="18" height="18" onerror="this.hidden=true">'}).join('')+'<i aria-hidden="true"></i>'.repeat(Math.max(0,6-seen.length))+'</div>'}
  function teamCards(side,legal){return '<div class="retro-team">'+side.pokemon.map((p,i)=>{const a=legal.find(a=>a.command==='switch '+(i+1)),pc=p.fainted?0:p.hp/p.maxhp*100;return '<article class="retro-teamcard '+(p.isActive?'active ':'')+(p.fainted?'faint':'')+'"><button class="retro-teaminfo" data-mx="stats" data-slot="'+i+'" title="Estadísticas de '+e(p.species.name)+'" aria-label="Estadísticas de '+e(p.species.name)+'" '+(loading?'disabled':'')+'>'+retroSprite(p,false,true)+'<span class="retro-mini-hp"><i style="width:'+pc+'%;background:'+hpColor(pc)+'"></i></span><b>'+e(p.species.name)+'</b></button><button class="retro-switch" data-command="switch '+(i+1)+'" aria-label="Cambiar a '+e(p.species.name)+'" '+(!a||loading?'disabled':'')+'>'+(p.fainted?'KO':p.isActive?'Activo':'Cambiar')+'</button></article>'}).join('')+'</div>'}
- function logLines(b){const out=[];let last='';for(const line of b.log){const a=line.split('|'),t=a[1],who=(a[2]||'').replace(/^p[12][a-z]?: /,'');let text='';
- if(t==='turn')text='TURNO '+a[2];else if(t==='move')text=who+' usó '+translate('moves',a[3])+'.';else if(t==='faint')text=who+' se debilitó.';else if(t==='switch'||t==='drag')text=(a[2].startsWith('p1')?'Tú':champ.name)+' envió a '+who+'.';else if(t==='-supereffective')text='¡Es supereficaz!';else if(t==='-resisted')text='No es muy eficaz…';else if(t==='-immune')text='No afecta a '+who+'.';else if(t==='-crit')text='¡Golpe crítico!';else if(t==='-miss')text=who+' falló el ataque.';else if(t==='-status')text=who+': '+(statEs[a[3]]||a[3])+'.';else if(t==='-boost')text='¡Suben las estadísticas de '+who+'!';else if(t==='-unboost')text='Bajan las estadísticas de '+who+'.';else if(t==='traineritem')text=champ.name+' usó Restaurar Todo.';else if(t==='-heal')text=who+' recuperó PS.';else if(t==='-fail')text='El movimiento falló.';else if(t==='cant')text=who+' no pudo moverse.';else if(t==='-sidestart')text='Se activó '+translate('moves',(a[3]||'').replace('move: ',''))+'.';else if(t==='-ability')text=who+': '+translate('abilities',a[3])+'.';else if(t==='-enditem')text=who+' usó '+translate('items',a[3])+'.';else if(t==='-damage')text=who+' pierde PS.';
+ function logLines(b){const out=[];let last='';for(const a of eventRows(b.log)){const t=a[1],who=(a[2]||'').replace(/^p[12][a-z]?: /,'');let text='';
+ if(t==='turn')text='TURNO '+a[2];else if(t==='move')text=who+' usó '+translate('moves',a[3])+'.';else if(t==='faint')text=who+' se debilitó.';else if(t==='switch'||t==='drag')text=(a[2].startsWith('p1')?'Tú':champ.name)+' envió a '+who+'.';else if(t==='-supereffective')text='¡Es supereficaz!';else if(t==='-resisted')text='No es muy eficaz…';else if(t==='-immune')text='No afecta a '+who+'.';else if(t==='-crit')text='¡Golpe crítico!';else if(t==='-miss')text=who+' falló el ataque.';else if(t==='-status')text=who+': '+(statEs[a[3]]||a[3])+'.';else if(t==='-boost')text='¡Suben las estadísticas de '+who+'!';else if(t==='-unboost')text='Bajan las estadísticas de '+who+'.';else if(t==='traineritem')text=champ.name+' usó Restaurar Todo.';else if(t==='-heal')text=who+' recuperó PS.';else if(t==='-fail')text='El movimiento falló.';else if(t==='cant')text=who+' no pudo moverse.';else if(t==='-sidestart')text='Se activó '+translate('moves',(a[3]||'').replace('move: ',''))+'.';else if(t==='-ability')text=who+': '+translate('abilities',a[3])+'.';else if(t==='-enditem'||t==='-item')text=itemMessage(a);else if(t==='-damage')text=who+' pierde PS.';
  if(text&&text!==last){out.push(text);last=text;}}return out.slice(-32).reverse()}
  function renderBattle(){if(!battle)return;const p=battle.p1.active[0],r=battle.p2.active[0],legal=choices(battle.p1),req=battle.p1.activeRequest,forced=req?.forceSwitch;
  root.innerHTML='<div class="mx mx-battle retro-battle" style="--champ:'+champ.color+'"><div class="retro-top">'+btn('pause','← Salir',' '+(loading?'disabled':''),'ghost small')+'<div class="retro-count"><strong id="retro-ko">'+(6-battle.p2.pokemonLeft)+'/6</strong><span>derrotados<small>'+e(champ.name)+' · turno '+battle.turn+'</small></span></div><button class="retro-speed" data-mx="speed" aria-label="Velocidad de animación">×'+speed+'</button></div><section class="retro-console"><div class="retro-stage arena-'+champ.id+'" aria-label="Arena de '+e(gameName(champ.id))+'"><div class="retro-background-pattern"></div><div class="retro-platform enemy"></div><div class="retro-platform player"></div><div class="retro-balls">'+seenEnemy()+(trainerBagRemaining(battle)!==null?'<span id="retro-potions" class="retro-potions" data-left="'+trainerBagRemaining(battle)+'">Restaurar Todo ×'+trainerBagRemaining(battle)+'</span>':'')+'</div>'+mon(r,'enemy')+mon(p,'player')+'</div><div class="retro-message" role="status" aria-live="polite"><span id="retro-message">'+(forced?'¡Elige otro Pokémon!':loading?'Preparando jugada…':'¿Qué hará '+e(p.species.name.toUpperCase())+'?')+'</span><i aria-hidden="true">▼</i></div></section><div class="retro-controls"><div class="retro-move-heading">'+(forced?'CAMBIA DE POKÉMON':loading?'COMBATE EN CURSO':'ELIGE MOVIMIENTO')+'<span>Intento '+attempt.attempt+'/3</span></div><div class="retro-moves">'+(req?.active?.[0]?.moves||[]).map((m,i)=>{const move=sim.Dex.forGen(6).moves.get(m.move||m.id),disabled=loading||m.disabled||forced;return '<button class="retro-move '+(selectedCommand==='move '+(i+1)?'selected':'')+'" data-command="move '+(i+1)+'" '+(disabled?'disabled':'')+' style="--move:'+colors[move.type]+'"><b>'+e(translate('moves',m.move))+'</b><div class="retro-move-badges"><span>'+e(typeEs[move.type]||move.type)+'</span><span class="retro-category">'+(move.category==='Physical'?'✷ Físico':move.category==='Special'?'◉ Especial':'◌ Estado')+'</span></div><strong>PP '+m.pp+'/'+m.maxpp+' · '+(move.basePower?'Pot. '+move.basePower+' · ':'')+(typeof move.accuracy==='number'?move.accuracy+'%':'100%')+'</strong><small>'+e(moveDescription(move))+'</small></button>'}).join('')+'</div><div class="retro-move-heading">TU EQUIPO <span>Toca un Pokémon para ver sus estadísticas</span></div>'+teamCards(battle.p1,legal)+'</div><details class="mx-panel mx-logs retro-logs"><summary>Registro del combate</summary><ol>'+logLines(battle).map(s=>'<li class="'+(s.startsWith('TURNO')?'turn':'')+'">'+e(s)+'</li>').join('')+'</ol></details><div class="retro-footer"><span>'+e(gameName(champ.id))+' · Nivel 80</span>'+btn('abandon','Rendirse',' '+(loading?'disabled':''),'ghost small')+'</div><dialog class="mx-dialog" id="mx-stats-dialog"></dialog></div>';
@@ -72,6 +99,13 @@ export function mountRetos(root,ctx){
  const tempo=()=>speed===1?2.05:speed===2?1.05:0.52;
  const wait=ms=>new Promise(r=>setTimeout(r,Math.max(25,ms*tempo())));
  function msg(t){const el=root.querySelector('#retro-message');if(el)el.textContent=t}
+ // Every narrated event occupies the same reading slot. Visual effects run inside
+ // that slot, rather than shortening it or delaying the next message.
+ async function present(text,visual=()=>{}){
+  if(!live())return;
+  msg(text);
+  await Promise.all([wait(880),Promise.resolve().then(visual)]);
+ }
  function part(side){return root.querySelector('.retro-mon[data-side="'+side+'"]')}
  function sideOf(v){return String(v||'').startsWith('p1')?'p1':'p2'}
  function whoOf(v){return String(v||'').replace(/^p[12][a-z]?: /,'')}
@@ -85,18 +119,23 @@ export function mountRetos(root,ctx){
  el.outerHTML=mon(newP,own?'player':'enemy');await wait(300)
  }
  async function animateTurn(lines){const rows=eventRows(lines);let lastMove=null,ko=Number(root.querySelector('#retro-ko')?.textContent.split('/')[0]||0);
- for(const a of rows){if(!live())return;const t=a[1],side=sideOf(a[2]),who=whoOf(a[2]);
-  if(t==='move'){lastMove=sim.Dex.forGen(6).moves.get(a[3]);msg(who.toUpperCase()+' usó '+translate('moves',a[3]).toUpperCase()+'.');shake(side,'attack');await wait(580)}
-  else if(t==='-damage'||t==='-heal'){if(!part(side))continue;if(t==='-damage'){let sprite=part(side)?.querySelector('.retro-sprite');if(sprite)sprite.style.setProperty('--impact',colors[lastMove?.type]||'#fff');shake(side,'hit');if(a[4]?.includes('psn')||a[4]?.includes('brn'))msg('El estado resta PS a '+who.toUpperCase()+'.')}else{msg(who.toUpperCase()+' recuperó PS.');shake(side,'heal')}await hpAnimate(side,a[3]);await wait(150)}
-  else if(t==='faint'){msg('¡'+who.toUpperCase()+' se debilitó!');if(side==='p2'){ko++;const el=root.querySelector('#retro-ko');if(el)el.textContent=ko+'/6'}const sprite=part(side)?.querySelector('.retro-sprite');if(sprite)sprite.classList.add('withdraw');await wait(550);if(sprite)sprite.classList.add('fainted')}
-  else if(t==='switch'||t==='drag'){msg((side==='p1'?'¡Adelante, ':champ.name+' envió a ')+who.toUpperCase()+'!');await switchDisplay(side,a[3],a[4]);await wait(300)}
-  else if(t==='-supereffective'||t==='-resisted'||t==='-crit'||t==='-immune'||t==='-miss'||t==='-fail'||t==='cant'){const messages={'-supereffective':'¡Es supereficaz!','-resisted':'No es muy eficaz…','-crit':'¡Golpe crítico!','-immune':'No afecta a '+who.toUpperCase()+'.','-miss':who.toUpperCase()+' falló el ataque.','-fail':'Pero falló.','cant':who.toUpperCase()+' no pudo moverse.'};msg(messages[t]);await wait(430)}
-  else if(t==='-status'){const tags=part(side)?.querySelector('.retro-tags');if(tags){tags.querySelector('.mx-status')?.remove();tags.insertAdjacentHTML('beforeend',status({status:a[3]}))}msg(who.toUpperCase()+': '+(statEs[a[3]]||a[3])+'.');await wait(430)}
-  else if(t==='-curestatus'){part(side)?.querySelector('.mx-status')?.remove();msg(who.toUpperCase()+' se curó de su estado.');await wait(330)}
-  else if(t==='traineritem'){const count=root.querySelector('#retro-potions');if(count){count.dataset.left=String(Math.max(0,Number(count.dataset.left)-1));count.textContent='Restaurar Todo ×'+count.dataset.left}msg(champ.name.toUpperCase()+' usó RESTAURAR TODO en '+whoOf(a[4]).toUpperCase()+'.');await wait(620)}
-  else if(t==='-boost'||t==='-unboost'){msg((t==='-boost'?'¡Suben':'¡Bajan')+' las estadísticas de '+who.toUpperCase()+'!');await wait(310)}
-  else if(t==='-ability'){msg(who.toUpperCase()+': '+translate('abilities',a[3])+'.');await wait(360)}
-  else if(t==='-enditem'){msg(who.toUpperCase()+' usó '+translate('items',a[3])+'.');await wait(360)}
+ for(const a of rows){if(!live())return;const t=a[1],side=sideOf(a[2]),who=whoOf(a[2]),name=who.toUpperCase();
+  if(t==='move'){lastMove=sim.Dex.forGen(6).moves.get(a[3]);await present(name+' usó '+translate('moves',a[3]).toUpperCase()+'.',()=>shake(side,'attack'))}
+  else if(t==='-damage'||t==='-heal'){
+   if(!part(side))continue;
+   const source=a.find(x=>x.startsWith('[from] '))?.slice(7)||'';
+   const message=t==='-heal'?name+' recuperó PS.':(['psn','tox','brn'].includes(source)?'El estado resta PS a '+name+'.':name+' perdió PS.');
+   await present(message,()=>{if(t==='-damage'){let sprite=part(side)?.querySelector('.retro-sprite');if(sprite)sprite.style.setProperty('--impact',colors[lastMove?.type]||'#fff');shake(side,'hit')}else shake(side,'heal');return hpAnimate(side,a[3])})
+  }
+  else if(t==='faint'){await present('¡'+name+' se debilitó!',()=>{if(side==='p2'){ko++;const el=root.querySelector('#retro-ko');if(el)el.textContent=ko+'/6'}const sprite=part(side)?.querySelector('.retro-sprite');if(sprite){sprite.classList.add('withdraw');return wait(550).then(()=>sprite.classList.add('fainted'))}})}
+  else if(t==='switch'||t==='drag'){await present((side==='p1'?'¡Adelante, ':champ.name+' envió a ')+name+'!',()=>switchDisplay(side,a[3],a[4]))}
+  else if(t==='-supereffective'||t==='-resisted'||t==='-crit'||t==='-immune'||t==='-miss'||t==='-fail'||t==='cant'){const messages={'-supereffective':'¡Es supereficaz!','-resisted':'No es muy eficaz…','-crit':'¡Golpe crítico!','-immune':'No afecta a '+name+'.','-miss':name+' falló el ataque.','-fail':'Pero falló.','cant':name+' no pudo moverse.'};await present(messages[t])}
+  else if(t==='-status'){await present(name+': '+(statEs[a[3]]||a[3])+'.',()=>{const tags=part(side)?.querySelector('.retro-tags');if(tags){tags.querySelector('.mx-status')?.remove();tags.insertAdjacentHTML('beforeend',status({status:a[3]}))}})}
+  else if(t==='-curestatus'){await present(name+' se curó de su estado.',()=>part(side)?.querySelector('.mx-status')?.remove())}
+  else if(t==='traineritem'){await present(champ.name.toUpperCase()+' usó RESTAURAR TODO en '+whoOf(a[4]).toUpperCase()+'.',()=>{const count=root.querySelector('#retro-potions');if(count){count.dataset.left=String(Math.max(0,Number(count.dataset.left)-1));count.textContent='Restaurar Todo ×'+count.dataset.left}})}
+  else if(t==='-boost'||t==='-unboost'){await present((t==='-boost'?'¡Suben':'¡Bajan')+' las estadísticas de '+name+'!')}
+  else if(t==='-ability'){await present(name+': '+translate('abilities',a[3])+'.')}
+  else if(t==='-item'||t==='-enditem'){const message=itemMessage(a);if(message)await present(message)}
  }
  }
  function showStats(slot){const p=battle?.p1.pokemon[slot],dialog=root.querySelector('#mx-stats-dialog');if(!p||!dialog)return;
