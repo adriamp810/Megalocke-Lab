@@ -1,0 +1,21 @@
+.public-dialog{width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #7359a4;border-radius:20px;padding:0;background:#251645;color:#f8f2ff;box-shadow:0 20px 70px #10091ed9}
+.public-dialog::backdrop{background:#100a21d9;backdrop-filter:blur(4px)}
+.public-dialog .public-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:#30204e;border-bottom:1px solid #7359a4}
+.public-dialog .public-head h2{margin:4px 0;color:#f6d84e;font-size:1.55rem}
+.public-dialog main{padding:18px;max-width:none;min-height:0}
+.public-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0 18px}
+.public-search input{min-width:0;width:100%;padding:11px 12px;border:1px solid #7359a4;background:#170c2e;border-radius:9px;color:#fff}
+.public-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.public-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:1px solid #7359a4;border-radius:14px;background:#392655;padding:15px;color:#f8f2ff;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.public-card strong{color:#f6d84e;font-size:1.1rem}.public-card small{color:#d0bfee}
+.public-notice{padding:18px;background:#392655;border-radius:12px;color:#e3d6fd}
+.public-cover,.public-player{background:#30204e;border:1px solid #7359a4;border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
+.public-cover h2,.public-player h3{color:#f6d84e;margin:8px 0}
+.public-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
+.public-stats div{display:flex;flex-direction:column;align-items:center;gap:3px;background:#1a102f;border-radius:10px;padding:8px 4px;line-height:1.25;text-align:center}
+.public-stats strong{font-size:1.18rem;color:#f6d84e}.public-stats span{font-size:.77rem}
+.public-progress{height:8px;border-radius:999px;background:#160b2b;overflow:hidden}.public-progress i{height:100%;background:#56d69a;display:block}
+.public-player h4{margin:15px 0 7px;color:#f6d84e}
+.public-table{overflow:auto}.public-table table{width:100%;min-width:310px;font-size:.85rem}.public-table th,.public-table td{padding:7px 5px;text-align:left}
+.public-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.public-control .mini{flex-basis:100%}
+@media(max-width:420px){.public-dialog main{padding:12px}.public-dialog .public-head{padding:12px}.public-stats{gap:4px}}

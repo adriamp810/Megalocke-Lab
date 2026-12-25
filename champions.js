@@ -54,4 +54,24 @@ export function dayKey(date=new Date()){
 }
 export function weekKey(day=dayKey()){let d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
 export function dailySeed(day,id){let s=2166136261;for(const c of 'Lockelab-2026-v1:'+day+':'+id){s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;}return Array.from({length:4},(_,i)=>{s=Math.imul(s^(s>>>15),2246822507)>>>0;return s&65535});}
-export const POINTS=[0,5,2,1];
+export const POINTS=[0,5,3,2];
+export const FIRST_SEASON_DAY='2027-01-01';
+// Convert a calendar date at 14:00 in Madrid to an instant, including summertime.
+export function madrid14(day){
+ const target=new Date(day+'T14:00:00Z');
+ const localHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'}).format(target));
+ return new Date(target.getTime()-(localHour-14)*3600000);
+}
+export function seasonByNumber(number){
+ if(!Number.isInteger(number)||number<1)return null;
+ const begin=new Date(Date.UTC(2027,number-1,1)),end=new Date(Date.UTC(2027,number,1));
+ const startDay=begin.toISOString().slice(0,10),endDay=end.toISOString().slice(0,10);
+ return {number,key:startDay.slice(0,7),startDay,endDay,start:madrid14(startDay),end:madrid14(endDay)};
+}
+export function seasonForDay(day=dayKey()){
+ if(typeof day!=='string'||day<FIRST_SEASON_DAY||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+ const [year,month]=day.split('-').map(Number);
+ return seasonByNumber((year-2027)*12+month);
+}
+export function seasonForDate(date=new Date()){return seasonForDay(dayKey(date))}
+
