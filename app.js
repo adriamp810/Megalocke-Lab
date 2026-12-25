@@ -58,7 +58,7 @@ function savedCard(c){const g=gameOf(c),s=c.state,p=s.players.find(x=>x.id===s.a
 function renderHub(){if(!session||!library)return;if(retoCleanup){retoCleanup();retoCleanup=null}retoMountGeneration++;const v=$("#home-view");if(wizard.step==='retos'){
     v.innerHTML='<div class="hub-toolbar">'+hubBtn('← Menú principal','home')+'</div><div id="retos-view"><p class="mini">Cargando los retos…</p></div>';
     const ctx=session,g=retoMountGeneration,root=$('#retos-view');
-    import('./retos.js?build=retos2').then(({mountRetos})=>{
+    import('./retos.js?build=arena1').then(({mountRetos})=>{
       const valid=()=>ctx===session&&wizard.step==='retos'&&g===retoMountGeneration&&!$('#home-shell').hidden;
       if(!valid())return;
       retoCleanup=mountRetos(root,{
