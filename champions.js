@@ -45,8 +45,13 @@ export const CHAMPIONS=[
   set('Gardevoir','Trace','Life Orb',['Calm Mind','Moonblast','Psyshock','Focus Blast'],'Timid',special)]}
 ];
 export const BY_ID=Object.fromEntries(CHAMPIONS.map(c=>[c.id,c]));
-// UTC provides one synchronized date across all browsers and devices.
-export function dayKey(date=new Date()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)}
+// The challenge period rolls over at 14:00 in mainland Spain, including DST.
+export function dayKey(date=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(date).map(x=>[x.type,x.value]));
+ const d=new Date(Date.UTC(+parts.year,+parts.month-1,+parts.day));
+ if(+parts.hour<14)d.setUTCDate(d.getUTCDate()-1);
+ return d.toISOString().slice(0,10)
+}
 export function weekKey(day=dayKey()){let d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
 export function dailySeed(day,id){let s=2166136261;for(const c of 'Lockelab-2026-v1:'+day+':'+id){s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;}return Array.from({length:4},(_,i)=>{s=Math.imul(s^(s>>>15),2246822507)>>>0;return s&65535});}
 export const POINTS=[0,5,2,1];

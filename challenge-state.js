@@ -1,4 +1,4 @@
-import {CHAMPIONS,dayKey,weekKey,POINTS} from './champions.js?build=retos1';
+import {CHAMPIONS,dayKey,weekKey,POINTS} from './champions.js?build=retos2';
 export const zeroPoints=()=>Object.fromEntries(['general',...CHAMPIONS.map(c=>c.id)].map(k=>[k,0]));
 export const emptyChallenges=()=>({version:1,nickname:'',days:{},weeks:{},total:zeroPoints()});
 export function cleanChallenges(raw){
