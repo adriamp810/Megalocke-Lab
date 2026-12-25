@@ -1,7 +1,7 @@
 import { firebaseConfig } from './firebase-config.js?build=20261225';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, updateProfile, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { getFirestore, doc, getDocFromServer, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { getFirestore, doc, getDocFromServer, runTransaction, serverTimestamp, writeBatch, query, collection, orderBy, limit, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 // Todas las cuentas se autentican en Firebase; nunca guardamos contraseñas.
 let auth, db;
@@ -48,4 +48,21 @@ export async function writeGame(uid, state, expectedRevision) {
     tx.set(ref, record(state, next));
     return next;
   });
+}
+
+// Rankings contain only the chosen public nickname and points, never email or Locke data.
+export async function publishChallengeRankings(uid,nickname,periods) {
+  if(auth?.currentUser?.uid!==uid)throw new Error('sesion-cerrada');
+  const batch=writeBatch(db);
+  for(const [period,points] of Object.entries(periods)){
+    batch.set(doc(db,'retoRankings',period,'players',uid),{nickname,points,updatedAt:serverTimestamp()});
+  }
+  await batch.commit();
+}
+export async function challengeRanking(period,scope) {
+  if(!auth?.currentUser)throw new Error('sesion-cerrada');
+  if(!/^(all|[dw]-\d{4}-\d{2}-\d{2})$/.test(period)||!['general','azul','lance','maximo','cintia','iris','dianta'].includes(scope))throw new Error('ranking-invalido');
+  const q=query(collection(db,'retoRankings',period,'players'),orderBy('points.'+scope,'desc'),limit(50));
+  const result=await getDocsFromServer(q);
+  return result.docs.map(d=>({nickname:d.data().nickname,points:d.data().points?.[scope]||0})).filter(x=>x.points>0);
 }

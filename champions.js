@@ -1,0 +1,52 @@
+const set=(species,ability,item,moves,nature='Adamant',evs={hp:4,atk:252,spe:252})=>({species,ability,item,moves,nature,evs});
+const physical={hp:4,atk:252,spe:252},bulkyPhys={hp:252,atk:252,spd:4},special={hp:4,spa:252,spe:252},bulkySp={hp:252,spa:252,spd:4},wall={hp:252,def:252,spd:4},spwall={hp:252,spd:252,def:4};
+export const CHAMPIONS=[
+ {id:'azul',name:'Azul',region:'Kanto',color:'#60a5fa',accent:'01',team:[
+  set('Pidgeot','Keen Eye','Leftovers',['Brave Bird','U-turn','Roost','Defog'],'Jolly',{hp:252,def:4,spe:252}),
+  set('Alakazam','Magic Guard','Focus Sash',['Psyshock','Shadow Ball','Focus Blast','Dazzling Gleam'],'Timid',special),
+  set('Rhyperior','Solid Rock','Assault Vest',['Earthquake','Stone Edge','Ice Punch','Megahorn'],'Adamant',bulkyPhys),
+  set('Venusaur','Overgrow','Black Sludge',['Giga Drain','Sludge Bomb','Sleep Powder','Synthesis'],'Bold',wall),
+  set('Gyarados','Moxie','Lum Berry',['Dragon Dance','Waterfall','Ice Fang','Earthquake'],'Jolly',physical),
+  set('Arcanine','Intimidate','Life Orb',['Flare Blitz','Close Combat','Extreme Speed','Wild Charge'],'Adamant',physical)]},
+ {id:'lance',name:'Lance',region:'Johto',color:'#f87171',accent:'02',team:[
+  set('Aerodactyl','Pressure','Focus Sash',['Stealth Rock','Stone Edge','Earthquake','Taunt'],'Jolly',physical),
+  set('Charizard','Blaze','Life Orb',['Flamethrower','Air Slash','Focus Blast','Roost'],'Timid',special),
+  set('Kingdra','Sniper','Scope Lens',['Focus Energy','Draco Meteor','Hydro Pump','Ice Beam'],'Modest',special),
+  set('Altaria','Natural Cure','Leftovers',['Cotton Guard','Dragon Pulse','Toxic','Roost'],'Calm',spwall),
+  set('Salamence','Intimidate','Choice Scarf',['Outrage','Earthquake','Fire Blast','Rock Slide'],'Naive',physical),
+  set('Dragonite','Multiscale','Weakness Policy',['Dragon Dance','Dragon Claw','Earthquake','Extreme Speed'],'Adamant',physical)]},
+ {id:'maximo',name:'Máximo',region:'Hoenn',color:'#a9bdde',accent:'03',team:[
+  set('Skarmory','Weak Armor','Rocky Helmet',['Spikes','Brave Bird','Roost','Toxic'],'Impish',wall),
+  set('Claydol','Levitate','Light Clay',['Reflect','Light Screen','Earth Power','Psychic'],'Bold',{hp:252,def:128,spd:128}),
+  set('Aggron','Rock Head','Choice Band',['Head Smash','Heavy Slam','Earthquake','Ice Punch'],'Adamant',bulkyPhys),
+  set('Cradily','Storm Drain','Leftovers',['Giga Drain','Ancient Power','Recover','Toxic'],'Calm',spwall),
+  set('Carbink','Sturdy','Sitrus Berry',['Moonblast','Power Gem','Earth Power','Calm Mind'],'Bold',{hp:252,def:252,spa:4}),
+  set('Metagross','Clear Body','Life Orb',['Meteor Mash','Zen Headbutt','Bullet Punch','Earthquake'],'Adamant',bulkyPhys)]},
+ {id:'cintia',name:'Cintia',region:'Sinnoh',color:'#fbbf24',accent:'04',team:[
+  set('Spiritomb','Infiltrator','Leftovers',['Will-O-Wisp','Foul Play','Pain Split','Shadow Sneak'],'Impish',wall),
+  set('Roserade','Natural Cure','Black Sludge',['Toxic Spikes','Giga Drain','Sludge Bomb','Sleep Powder'],'Timid',special),
+  set('Porygon-Z','Adaptability','Choice Specs',['Tri Attack','Ice Beam','Thunderbolt','Dark Pulse'],'Timid',special),
+  set('Lucario','Justified','Life Orb',['Swords Dance','Close Combat','Extreme Speed','Crunch'],'Jolly',physical),
+  set('Gastrodon','Storm Drain','Leftovers',['Scald','Earth Power','Recover','Toxic'],'Calm',spwall),
+  set('Garchomp','Rough Skin','Rocky Helmet',['Earthquake','Dragon Claw','Stone Edge','Swords Dance'],'Jolly',physical)]},
+ {id:'iris',name:'Iris',region:'Teselia',color:'#a78bfa',accent:'05',team:[
+  set('Druddigon','Rough Skin','Rocky Helmet',['Stealth Rock','Glare','Dragon Tail','Fire Punch'],'Impish',wall),
+  set('Hydreigon','Levitate','Choice Specs',['Draco Meteor','Dark Pulse','Flamethrower','Flash Cannon'],'Timid',special),
+  set('Excadrill','Mold Breaker','Life Orb',['Earthquake','Iron Head','Rock Slide','Rapid Spin'],'Jolly',physical),
+  set('Flygon','Levitate','Choice Scarf',['Earthquake','Dragon Claw','U-turn','Fire Punch'],'Jolly',physical),
+  set('Lapras','Water Absorb','Assault Vest',['Freeze-Dry','Surf','Thunderbolt','Ice Shard'],'Modest',bulkySp),
+  set('Haxorus','Mold Breaker','Lum Berry',['Dragon Dance','Outrage','Earthquake','Poison Jab'],'Jolly',physical)]},
+ {id:'dianta',name:'Dianta',region:'Kalos',color:'#f0abfc',accent:'06',team:[
+  set('Hawlucha','Unburden','Power Herb',['Sky Attack','Acrobatics','High Jump Kick','Swords Dance'],'Adamant',physical),
+  set('Tyrantrum','Rock Head','Choice Band',['Head Smash','Dragon Claw','Earthquake','Crunch'],'Adamant',physical),
+  set('Aurorus','Refrigerate','Choice Specs',['Hyper Voice','Freeze-Dry','Earth Power','Ancient Power'],'Modest',special),
+  set('Gourgeist','Frisk','Leftovers',['Will-O-Wisp','Leech Seed','Seed Bomb','Synthesis'],'Impish',wall),
+  set('Goodra','Sap Sipper','Assault Vest',['Draco Meteor','Flamethrower','Thunderbolt','Sludge Bomb'],'Modest',bulkySp),
+  set('Gardevoir','Trace','Life Orb',['Calm Mind','Moonblast','Psyshock','Focus Blast'],'Timid',special)]}
+];
+export const BY_ID=Object.fromEntries(CHAMPIONS.map(c=>[c.id,c]));
+// UTC provides one synchronized date across all browsers and devices.
+export function dayKey(date=new Date()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)}
+export function weekKey(day=dayKey()){let d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
+export function dailySeed(day,id){let s=2166136261;for(const c of 'Lockelab-2026-v1:'+day+':'+id){s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;}return Array.from({length:4},(_,i)=>{s=Math.imul(s^(s>>>15),2246822507)>>>0;return s&65535});}
+export const POINTS=[0,5,2,1];
