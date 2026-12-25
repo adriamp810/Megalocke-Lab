@@ -16,6 +16,36 @@ service cloud.firestore {
       allow update: if owner() && validGame() && request.resource.data.revision == resource.data.revision + 1;
       allow list, delete: if false;
     }
+    // Ranking independiente: visible solamente para usuarios autenticados.
+    match /retoRankings/{period}/players/{userId} {
+      function authenticated() { return request.auth != null; }
+      function owner() { return authenticated() && request.auth.uid == userId; }
+      function maxPoints() { return period.matches('d-.*') ? 5 : period.matches('w-.*') ? 35 : 10000000; }
+      function validPoint(n) { return n is int && n >= 0 && n <= maxPoints(); }
+      function validScore() {
+        let d = request.resource.data;
+        let p = d.points;
+        return period.matches('all|[dw]-[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.keys().hasOnly(['nickname','points','updatedAt'])
+          && d.nickname is string && d.nickname.size() >= 3 && d.nickname.size() <= 24
+          && !d.nickname.matches('.*@.*')
+          && p is map && p.keys().hasOnly(['general','azul','lance','maximo','cintia','iris','dianta'])
+          && validPoint(p.azul) && validPoint(p.lance) && validPoint(p.maximo)
+          && validPoint(p.cintia) && validPoint(p.iris) && validPoint(p.dianta)
+          && p.general is int && p.general == p.azul + p.lance + p.maximo + p.cintia + p.iris + p.dianta
+          && d.updatedAt == request.time;
+      }
+      function monotonic() {
+        let p = request.resource.data.points;
+        let old = resource.data.points;
+        return p.azul >= old.azul && p.lance >= old.lance && p.maximo >= old.maximo
+          && p.cintia >= old.cintia && p.iris >= old.iris && p.dianta >= old.dianta;
+      }
+      allow get, list: if authenticated();
+      allow create: if owner() && validScore();
+      allow update: if owner() && validScore() && monotonic();
+      allow delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
