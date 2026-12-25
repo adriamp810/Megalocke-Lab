@@ -1,0 +1,70 @@
+/* Lockelab visual identity: deep plum, warm gold, and Comic Sans.
+   Comic Neue is a SIL Open Font License alternative for devices without Comic Sans. */
+@font-face{font-family:"Lockelab Comic";src:url("fonts/ComicNeue-Regular.ttf") format("truetype");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Lockelab Comic";src:url("fonts/ComicNeue-Bold.ttf") format("truetype");font-weight:600 950;font-style:normal;font-display:swap}
+:root{--font:"Comic Sans MS","Comic Sans","Lockelab Comic",cursive;--bg:#160e20;--panel:#251b30;--panel2:#352840;--border:#5a466b;--text:#fff8ff;--muted:#c0afcb;--accent:#f6d84e;--blue:#f6d84e;--purple:#b7a0d9;--green:#69dc86;--red:#f47787;color-scheme:dark;font-family:var(--font)}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font)}
+button,input,select,textarea,.mx,.retro-battle,.retro-hud,.retro-message,.retro-count>strong{font-family:var(--font)}
+h1,h2,h3,.brand,.hero h2,.number,.mx-hero h1{letter-spacing:-.025em}
+.logo{background:linear-gradient(145deg,#ffe780,#e9bf36);color:#2d2035;box-shadow:0 6px 20px #0005}.logo span{color:#fff3b9}.brand .accent{color:var(--accent)}
+.account-gate,.hub{background:radial-gradient(ellipse at 10% 0%,#3b2852 0,transparent 58%),radial-gradient(ellipse at 96% 100%,#34203d 0,transparent 50%),var(--bg)}
+.shell{background:var(--bg)}.sidebar{background:#21162d;border-color:var(--border)}
+.nav-btn{color:#d8c6e2}.nav-btn:hover{background:#3b2b4b}.nav-btn.active{background:#47334e;color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.hero{background:linear-gradient(115deg,#442e5b 0%,#2d213b 62%,#33203b 100%);border-color:#6a4e7a}.hero:after{border-color:#f6d84e13;box-shadow:0 0 0 22px #f6d84e09}.hero p,.hub-content>p{color:#ded0e7}
+.account-card,.stat,.panel,.saved-card,.game-group,.wizard-form,dialog{background:var(--panel);border-color:var(--border)}
+.ghost,.icon-btn{background:var(--panel2);color:var(--text);border-color:var(--border)}.icon-btn:hover{background:#4b395a}.primary{background:var(--accent);border-color:var(--accent);color:#21162a}
+input,select,textarea{background:#1b1426;border-color:var(--border);color:var(--text);accent-color:var(--accent)}
+.mode-card,.mode-card:nth-child(2),.mode-card:nth-child(3),.reto-home-card{background:linear-gradient(145deg,#412c52,#291e36)!important;border-color:#6d577e!important}.mode-card:hover{border-color:var(--accent)!important}.mode-card .mini{color:#d9c9e6}.mode-icon,.eyebrow,.saved-card .tag{color:var(--accent)}
+.game-choice{background:#3b2b4c;color:#f6e5ff;border-color:#795b89}.game-choice:hover{border-color:var(--accent)}.cap-display{background:#392942;border-color:#705b80}.cap-number,.milestone-level{color:var(--accent)}.cap-label,.toggle-row{color:#e2cde9}
+.milestone-row,.history-card,.slot{background:#291e36;border-color:#574368}.milestone-row.next{background:#46314b;border-color:#e0c957}.milestone-row.done,.slot.occupied{background:#263e36;border-color:#488969}.route-card{background:#352840}.slot-symbol,.stat-icon{background:#43334f}.log-mark,.game-badge,.badge.missed{background:#49365c;color:var(--accent)}.wheel-center{background:var(--panel)}
+.badge{background:#483751;color:#ebd9f4}.badge.team{background:#1d523b;color:#8beb9d}.badge.dead{background:#5b2a3a;color:#ffb1ba}.bar{background:#4b3757}footer,.hub-footer{color:#b4a1bf}
+.mx{color:var(--text);--mx-border:#63507099;--champ:var(--accent)}
+.mx-hero{background:radial-gradient(ellipse at 87% 35%,#d1ac4b20,transparent 55%),linear-gradient(125deg,#473059,#251a30 75%);border-color:#6b567d}.mx-hero h1 span,.mx-kicker,.mx-emblem{color:var(--accent)}.mx-hero p{color:#e1d3e8}
+.mx-panel,.mx-dialog{background:var(--panel);border-color:var(--mx-border);color:var(--text)}.mx .mini{color:#c7b5d3}.mx a{color:var(--accent)}
+.mx-stats>div{background:#33243f;border-color:#675276}.mx-stats b,.mx-my-score{color:var(--accent)}.mx-stats span{color:#ddcce7}
+.mx-points-rule,.mx-table li,.mx-history li,.mx-boss-card,.mx-catalog-grid article,.mx-variant,.mx-stat-list>div,.mx-stats-moves>div,.mx-logs li{background:#1c1425}
+.mx-points-rule span,.mx-rank{color:var(--accent)}.mx input{background:#1c1425;border-color:#685476;color:var(--text)}
+.mx-champion-card{background:radial-gradient(ellipse at 60% 28%,#d1a84e15,transparent 70%),#2b1f37;border-color:#6e587f;border-top-color:var(--accent)}
+.mx-champion-card:hover{border-color:var(--accent)}.mx-champion-top,.mx-champion-button{color:var(--accent)}.mx-champion-info{color:#d9c9e6}.mx-tabs .selected{background:var(--accent);border-color:var(--accent);color:#23172d}.mx-foot{color:#b8a6c4}
+.mx-stat-list i{background:#c9a54442}.mx-variant>span,.mx-logs .turn{color:var(--accent)}
+/* Full-width handheld battle screen, without the dashboard padding. */
+#home-shell:has(.retro-battle){padding:0!important;background:#130b1b}
+#home-shell:has(.retro-battle) .hub-content{padding:0!important;max-width:740px}
+.retro-battle{gap:0;max-width:740px;background:#1f1529}
+.retro-top{border:0;border-radius:0;background:#21162a;min-height:53px;padding:8px 13px;gap:8px}
+.retro-top .btn{border:0;background:transparent;color:#fff;box-shadow:none;padding:7px 4px;font-size:16px;font-weight:700}
+.retro-count>strong{color:#ffe363;font-size:clamp(35px,8.5vw,47px);letter-spacing:-.09em;font-weight:700}
+.retro-count>span{font-size:15px;line-height:1.04}.retro-count small{font-size:11px;color:#c0adc9;line-height:1.25}
+.retro-speed{color:#ffe363;border-bottom-color:#ffe363;font-size:19px}
+.retro-console{width:min(85%,540px);margin:0 auto;border:0;border-radius:0;background:#110913;box-shadow:none;overflow:hidden}
+.retro-stage{aspect-ratio:16/9;min-height:0;border-radius:0;image-rendering:pixelated}
+.retro-battle:has(.retro-console){background:#21172b}
+.retro-stage.arena-azul{background:#eee url("arenas/azul.png") center/100% 100% no-repeat}
+.arena-azul .retro-background-pattern,.arena-azul .retro-platform{display:none}
+.retro-stage.arena-cintia{background:#ece6ef url("arenas/cintia.png") center/100% 100% no-repeat}
+.arena-cintia .retro-background-pattern{display:none}
+.arena-cintia .retro-platform{background:radial-gradient(ellipse at center,#c8a9cc 0 28%,#f7eef7 30% 43%,#c2a4c7 45% 55%,#f2eff6 56% 64%,#aea1bf 66%);border:2px solid #625b80;box-shadow:0 1px 0 #e7dde9}
+.retro-mon.enemy .retro-sprite{right:5.5%;top:1%;width:37.5%;height:53%}
+.retro-mon.player .retro-sprite{left:0;bottom:-3%;width:49%;height:73%}
+.retro-platform.enemy{width:43%;height:13%;right:3.5%;top:45.5%}.retro-platform.player{width:57%;height:18%;left:-3%;bottom:-3%}
+.retro-hud{width:45%;max-width:45%;padding:4px 5px 3px;box-shadow:2px 3px 0 #151319b0,inset 0 0 0 1px #23251b;border-width:2px;border-radius:2px!important}
+.retro-mon.enemy .retro-hud{left:1.5%;top:13%;}.retro-mon.player .retro-hud{right:1.5%;bottom:4%;}.retro-name strong{font-size:clamp(11px,3vw,16px);font-weight:700}.retro-name span{font-size:clamp(10px,2.4vw,13px)}
+.retro-life{font-family:var(--font);font-size:clamp(12px,3.2vw,17px);font-weight:700;line-height:1.05}.retro-mon.enemy .retro-life{display:none}
+.retro-bar{height:8px;border-color:#111308;box-shadow:0 0 0 1px #eee6d4}.retro-hp-line>b{font-size:10px;font-weight:700}
+.retro-tags .mx-type,.retro-tags .mx-status,.retro-boost{font-size:clamp(8px,2.1vw,12px);padding:3px 4px;border-radius:1px;color:#fff;text-shadow:0 1px 1px #0009;border:1px solid #fff4}
+.retro-message{border:6px solid #758cbb;border-radius:5px;box-shadow:inset 0 0 0 2px #cbd4e4,0 0 0 2px #151822;background:#fff;color:#2f3035;font-size:clamp(15px,3.5vw,20px);line-height:1.25;font-weight:700;min-height:54px;padding:9px 18px 9px 10px;margin:3px 1px}
+.retro-controls{border:0;border-radius:0;background:#21172c;padding:7px 8px;gap:8px}
+.retro-moves{gap:6px}.retro-move-heading{color:#eaddf2;font-size:10px;letter-spacing:.04em}
+.retro-move{border:0;border-radius:0;background:color-mix(in srgb,var(--move,#8fb8ee) 82%,#f7f1e8);color:#190f23;padding:9px 10px;box-shadow:none;min-height:117px;gap:5px;font-family:var(--font)}
+.retro-move b{font-size:clamp(18px,4.7vw,23px);line-height:1.03;font-weight:800;letter-spacing:-.025em}
+.retro-move-badges span{font-family:var(--font);font-size:12px;line-height:1.1;padding:3px 6px;color:#fff;text-shadow:0 1px 1px #0009;border-radius:1px;border:2px solid color-mix(in srgb,var(--move) 60%,#222);box-shadow:inset 0 1px 0 #fff6}
+.retro-move-badges .retro-category{color:#342741;text-shadow:none;background:#d3cad9;border-color:#9c8eaa}
+.retro-move strong{font-size:clamp(12px,3.2vw,14px);line-height:1.16;font-weight:700}.retro-move small{font-size:clamp(12px,3.2vw,14px);line-height:1.16;font-weight:400}
+.retro-move:disabled{opacity:.42;filter:brightness(.85) saturate(.8)}.retro-move.selected:disabled{opacity:1;filter:none;outline:4px solid #fff;outline-offset:-4px}
+.retro-team{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.retro-teamcard{border-radius:0;background:#43364f;padding:4px;gap:2px}.retro-teaminfo .retro-img{height:45px}.retro-teamcard.active{background:#fff;color:#20172b;border:2px solid #e8dcee}
+.retro-mini-hp{height:6px;background:#655474}.retro-teamcard.faint{opacity:.6;filter:grayscale(1)}
+.retro-teaminfo b{font-size:9px;font-weight:600}.retro-switch{font-size:9px;border-radius:0;min-height:20px}.retro-logs{margin:0 8px;background:#281e32}.retro-footer{padding:8px 8px 12px;color:#c1b2ce}
+.retro-balls{top:3%;left:1.5%;gap:3px}.retro-balls .mx-balls{gap:3px}.retro-balls .mx-balls span{width:12px;height:12px}
+.retro-seen{display:flex;align-items:flex-end;gap:1px;height:16px}.retro-seen img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}.retro-seen img.faint{filter:grayscale(1);opacity:.5}.retro-seen i{display:block;width:11px;height:11px;border:1px solid #333;border-radius:50%;background:linear-gradient(#b9494d 48%,#e0e0e0 49%);position:relative;margin:0 2px 2px}.retro-seen i:after{content:"";position:absolute;left:50%;top:50%;border:1px solid #333;width:4px;height:4px;background:white;border-radius:50%;transform:translate(-50%,-50%)}
+@keyframes retro-flash{0%,55%{filter:brightness(0) invert(1);transform:translateX(4px)}25%,75%{filter:brightness(0) invert(1);transform:translateX(-4px)}100%{filter:none;transform:none}}
+@media(max-width:480px){.retro-console{width:84%}.retro-stage{aspect-ratio:1.78}.retro-controls{padding:6px 8px;gap:6px}.retro-move{min-height:115px;padding:8px;gap:4px}.retro-teaminfo .retro-img{height:38px}.retro-teaminfo b{font-size:8px}.retro-switch{font-size:8px}.retro-message{border-width:5px;min-height:52px;padding:8px 14px 8px 8px}.retro-top{min-height:56px;padding:6px 13px}.retro-count>strong{font-size:42px}.retro-count>span{font-size:14px}.retro-count small{font-size:10px}.retro-balls .retro-seen img{width:16px;height:16px}.retro-balls .retro-seen{height:15px}.retro-potions{font-size:7px}}
