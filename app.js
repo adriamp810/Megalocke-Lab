@@ -1,6 +1,6 @@
 "use strict";
 import * as cloud from './cloud.js?build=20261225-direct';
-import {cleanChallenges,prune,rankData} from './challenge-state.js?build=retos2';
+import {cleanChallenges,prune,rankData} from './challenge-state.js?build=bag1';
 import {dayKey,weekKey} from './champions.js?build=retos2';
 import {GAMES,GROUPS,adjustedCap} from './catalog.js?build=20261225-lockelab';
 const KEY="locke-lab-v1", $=s=>document.querySelector(s), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -58,7 +58,7 @@ function savedCard(c){const g=gameOf(c),s=c.state,p=s.players.find(x=>x.id===s.a
 function renderHub(){if(!session||!library)return;if(retoCleanup){retoCleanup();retoCleanup=null}retoMountGeneration++;const v=$("#home-view");if(wizard.step==='retos'){
     v.innerHTML='<div class="hub-toolbar">'+hubBtn('← Menú principal','home')+'</div><div id="retos-view"><p class="mini">Cargando los retos…</p></div>';
     const ctx=session,g=retoMountGeneration,root=$('#retos-view');
-    import('./retos.js?build=arena1').then(({mountRetos})=>{
+    import('./retos.js?build=champ1').then(({mountRetos})=>{
       const valid=()=>ctx===session&&wizard.step==='retos'&&g===retoMountGeneration&&!$('#home-shell').hidden;
       if(!valid())return;
       retoCleanup=mountRetos(root,{

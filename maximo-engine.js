@@ -73,10 +73,29 @@ export function supremeChoice(sim,b){
  }
  return best.command;
 }
+
+// Trainer bag: exactly three Full Restores per battle, at most one per original team member.
+const trainerBags=new WeakMap();
+export function enableTrainerBag(b){if(!trainerBags.has(b))trainerBags.set(b,{left:3,used:new Set()});return b}
+export function trainerBagRemaining(b){return trainerBags.get(b)?.left??null}
+function restoreChampion(b){
+ const bag=trainerBags.get(b),p=b.p2.active[0],req=b.p2.activeRequest;
+ if(!bag||bag.left<=0||!p||p.fainted||p.hp<=0||p.hp*5>=p.maxhp||!req?.active||req.wait)return false;
+ const key=p.set.species||p.name;if(bag.used.has(key))return false;
+ // Reserve and replace the champion's valid turn action with a pass; the trainer item consumes the turn.
+ const action=choices(b.p2).find(a=>a.type==='move')||choices(b.p2)[0];
+ if(!action||!b.p2.choose(action.command)||!b.p2.isChoiceDone())return false;
+ b.p2.choice.actions=[{choice:'pass'}];
+ bag.left--;bag.used.add(key);
+ b.add('traineritem',b.p2.name,'Full Restore',p);
+ p.heal(p.maxhp);b.add('-heal',p,p.getHealth,'[from] item: Full Restore');
+ p.cureStatus();if(p.removeVolatile('confusion'))b.add('-end',p,'confusion','[silent]');
+ return true;
+}
 export function advance(sim,b,command){
  if(b.ended)return;const legal=choices(b.p1);if(!legal.some(a=>a.command===command))throw Error('Movimiento no disponible.');
- const ai=supremeChoice(sim,b);
- if(ai&&!b.choose('p2',ai))throw Error('La IA no ha podido elegir.');
+ const restored=restoreChampion(b);
+ if(!restored){const ai=supremeChoice(sim,b);if(ai&&!b.choose('p2',ai))throw Error('La IA no ha podido elegir.')}
  if(!b.choose('p1',command))throw Error('El movimiento no está disponible.');
  for(let count=0;!b.ended&&b.p1.activeRequest?.wait&&count<10;count++){let next=supremeChoice(sim,b);if(!next||!b.choose('p2',next))break;}
  if(b.turn>250&&!b.ended)b.tie();b.sendUpdates();

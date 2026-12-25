@@ -9,7 +9,7 @@ export function gameAt(book,day,id){return book.days[day]?.[id]||{attempts:0,poi
 function ensure(book,day,id){book.days[day]??={};return book.days[day][id]??={attempts:0,points:0,won:false,active:null,results:[]}}
 export function startAttempt(book,day,id,seed){
  const g=ensure(book,day,id);if(day!==dayKey())throw Error('El reto del día ha cambiado.');if(g.won||g.attempts>=3||g.active)throw Error('No quedan intentos disponibles.');
- g.attempts++;g.active={id:crypto.randomUUID(),seed,actions:[],attempt:g.attempts};return g.active;
+ g.attempts++;g.active={id:crypto.randomUUID(),seed,actions:[],attempt:g.attempts,bagFrom:0};return g.active;
 }
 export function saveAction(book,day,id,attemptId,command){const g=ensure(book,day,id);if(!g.active||g.active.id!==attemptId)throw Error('El combate activo ha cambiado.');if(g.active.actions.length>=400)throw Error('Límite de turnos alcanzado.');g.active.actions.push(command);return g.active;}
 export function completeAttempt(book,day,id,attemptId,result){
