@@ -1,4 +1,4 @@
-LOCKE LAB 2.0 — CUENTAS Y GUARDADO EN LA NUBE
+LOCKELAB — CUENTAS Y GUARDADO EN LA NUBE
 
 Novedades
 - Registro con nombre, correo y contraseña. Acceso con correo y contraseña y recuperación por email.
