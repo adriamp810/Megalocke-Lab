@@ -28,19 +28,49 @@ export function condition(value,prevMax=100,prevHP=0){
 }
 export function hpColor(p){return p>50?'#35bf66':p>20?'#f0c84b':'#df4249'}
 export function moveDescription(m){
- const custom={toxic:'Intoxica al rival; el daño aumenta cada turno.',leechseed:'Drena PS del rival cada turno y te cura.',recover:'Recupera la mitad de tus PS.',roost:'Recupera PS y pierde temporalmente el tipo Volador.',synthesis:'Recupera PS según el clima.',protect:'Bloquea los ataques de este turno.',spikes:'Coloca púas que dañan al rival al entrar.',stealthrock:'Coloca rocas que dañan al rival al entrar.',toxicspikes:'Coloca púas que envenenan al rival.',reflect:'Reduce el daño de ataques físicos.',lightscreen:'Reduce el daño de ataques especiales.',substitute:'Crea un sustituto usando parte de tus PS.',willowisp:'Quema al rival.',thunderwave:'Paraliza al rival.',sleeppowder:'Duerme al rival.',hypnosis:'Duerme al rival.',focusenergy:'Aumenta la probabilidad de golpe crítico.',dragondance:'Aumenta Ataque y Velocidad.',swordsdance:'Aumenta mucho el Ataque.',calmmind:'Aumenta Ataque Especial y Defensa Especial.',nastyplot:'Aumenta mucho el Ataque Especial.',uturn:'Ataca y cambia de Pokémon.',voltswitch:'Ataca y cambia de Pokémon.',batonpass:'Cambia conservando los cambios de estadísticas.',rapidspin:'Elimina trampas de tu lado.',defog:'Elimina obstáculos y pantallas.',taunt:'Impide usar movimientos de estado.',rest:'Recupera los PS por completo y duerme al usuario.',transform:'Copia al rival.',struggle:'Ataca cuando no quedan PP; recibe retroceso.'};
- if(custom[m.id])return custom[m.id];
- if(m.heal)return 'Recupera PS del usuario.';
- if(m.drain)return 'Recupera parte del daño causado como PS.';
- if(m.recoil)return 'Causa daño y también retroceso.';
- if(m.selfSwitch)return 'Ataca y permite cambiar de Pokémon.';
- if(m.priority>0)return 'Tiene prioridad sobre la mayoría de ataques.';
- if(m.multihit)return 'Puede golpear varias veces.';
- const st={atk:'Ataque',def:'Defensa',spa:'At. Especial',spd:'Def. Especial',spe:'Velocidad',accuracy:'Precisión',evasion:'Evasión'};
- function desc(b){const list=Object.entries(b||{}).filter(x=>x[1]);return list.length?list.map(([k,v])=>(v>0?'sube ':'baja ')+(st[k]||k)).join(' y '):''}
- if(m.boosts){const x=desc(m.boosts);if(x)return x[0].toUpperCase()+x.slice(1)+'.'}
- const sec=m.secondary||m.secondaries?.[0];
- if(sec){const status={brn:'quemar',par:'paralizar',frz:'congelar',psn:'envenenar',tox:'intoxicar',slp:'dormir'},effect=sec.status?status[sec.status]:sec.volatileStatus==='flinch'?'hacer retroceder':sec.boosts?desc(sec.boosts):sec.self?.boosts?desc(sec.self.boosts):'';if(effect)return (sec.chance||100)+'% de '+effect+'.'}
- if(m.category==='Status')return 'Movimiento de apoyo o de estado.';
- return m.flags?.contact?'Ataque de contacto.':'Ataque a distancia.';
+ const custom={toxic:'Intoxica al rival; el daño aumenta cada turno.',leechseed:'Drena PS del rival cada turno y te cura.',recover:'Recupera la mitad de tus PS.',roost:'Recupera PS y pierde temporalmente el tipo Volador.',synthesis:'Recupera PS según el clima.',protect:'Bloquea los ataques de este turno.',spikes:'Coloca púas que dañan al rival al entrar.',stealthrock:'Coloca rocas que dañan al rival al entrar.',toxicspikes:'Coloca púas que envenenan al rival.',reflect:'Reduce el daño de ataques físicos.',lightscreen:'Reduce el daño de ataques especiales.',substitute:'Crea un sustituto usando parte de tus PS.',willowisp:'Quema al rival.',thunderwave:'Paraliza al rival.',sleeppowder:'Duerme al rival.',hypnosis:'Duerme al rival.',focusenergy:'Aumenta la probabilidad de golpe crítico.',dragondance:'Aumenta Ataque y Velocidad.',swordsdance:'Aumenta mucho el Ataque.',calmmind:'Aumenta Ataque Especial y Defensa Especial.',nastyplot:'Aumenta mucho el Ataque Especial.',uturn:'Ataca y cambia de Pokémon.',voltswitch:'Ataca y cambia de Pokémon.',batonpass:'Cambia conservando los cambios de estadísticas.',rapidspin:'Elimina trampas de tu lado.',defog:'Elimina obstáculos y pantallas.',taunt:'Impide usar movimientos de estado.',rest:'Recupera los PS por completo y duerme al usuario.',transform:'Copia al rival.',struggle:'Ataca cuando no quedan PP; recibe retroceso.',knockoff:'Quita el objeto del rival; hace un 50% más de daño si puede quitárselo.',thief:'Roba el objeto del rival si el usuario no lleva ninguno.',covet:'Roba el objeto del rival si el usuario no lleva ninguno.',trick:'Intercambia los objetos de ambos Pokémon.',switcheroo:'Intercambia los objetos de ambos Pokémon.',incinerate:'Destruye bayas y gemas del objetivo.',fakeout:'Solo funciona en el primer turno tras entrar.',secretpower:'El efecto depende del terreno.',freezedry:'Es supereficaz contra Agua.',scald:'Descongela al objetivo.'};
+ const out=[],st={atk:'Ataque',def:'Defensa',spa:'Ataque Especial',spd:'Defensa Especial',spe:'Velocidad',accuracy:'Precisión',evasion:'Evasión'},statuses={brn:'quemar',par:'paralizar',frz:'congelar',psn:'envenenar',tox:'intoxicar',slp:'dormir'},volatile={flinch:'hacer retroceder',confusion:'confundir'};
+ const upper=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ const fraction=x=>Math.round(x[0]/x[1]*100);
+ function boostText(boosts,own){
+  const entries=Object.entries(boosts||{}).filter(([,v])=>v);
+  const groups=new Map();
+  const articles={Ataque:'el ',Defensa:'la ',Velocidad:'la ',Precisión:'la ',Evasión:'la ','Ataque Especial':'el ','Defensa Especial':'la '};
+  for(const [k,v] of entries){if(!groups.has(v))groups.set(v,[]);groups.get(v).push(st[k]||k)}
+  return [...groups].map(([v,names])=>(v>0?'subir ':'bajar ')+Math.abs(v)+(Math.abs(v)===1?' nivel ':' niveles ')+names.map(n=>(articles[n]||'')+n).join(', ')+(own?' del usuario':' del rival')).join(' y ');
+ }
+ function effectText(sec,own=false){
+  const parts=[];
+  if(sec.status&&statuses[sec.status])parts.push(statuses[sec.status]+' al '+(own?'usuario':'rival'));
+  if(sec.volatileStatus&&volatile[sec.volatileStatus])parts.push(volatile[sec.volatileStatus]+' al '+(own?'usuario':'rival'));
+  if(sec.boosts){const text=boostText(sec.boosts,own);if(text)parts.push(text)}
+  if(sec.self){const text=effectText(sec.self,true);if(text)parts.push(text)}
+  return parts.join(' y ');
+ }
+ if(custom[m.id])out.push(custom[m.id]);
+ else{
+  if(m.category==='Status'){
+   if(m.status&&statuses[m.status])out.push(upper(statuses[m.status])+' al rival.');
+   if(m.volatileStatus&&volatile[m.volatileStatus])out.push(upper(volatile[m.volatileStatus])+' al rival.');
+  }
+  if(m.heal)out.push('Recupera '+fraction(m.heal)+'% de los PS máximos.');
+  if(m.selfSwitch)out.push('Ataca y permite cambiar de Pokémon.');
+  if(m.boosts){const t=boostText(m.boosts,m.target==='self');if(t)out.push(upper(t)+'.')}
+ }
+ if(m.priority>0)out.push('Prioridad +'+m.priority+'.');
+ if(m.recoil)out.push('Retroceso: '+fraction(m.recoil)+'% del daño infligido.');
+ if(m.drain)out.push('Recupera PS: '+fraction(m.drain)+'% del daño infligido.');
+ if(m.multihit)out.push('Golpea '+(Array.isArray(m.multihit)?m.multihit.join('–'):m.multihit)+' veces.');
+ if(m.self?.boosts){const t=boostText(m.self.boosts,true);if(t)out.push(upper(t)+'.')}
+ if(m.selfdestruct)out.push('El usuario se debilita.');
+ if(m.critRatio>1)out.push('Mayor probabilidad de golpe crítico.');
+ if(m.flags?.recharge)out.push('Requiere recarga el próximo turno.');
+ if(m.flags?.charge)out.push('Normalmente necesita un turno de carga.');
+ const secondary=m.secondaries?.length?m.secondaries:m.secondary?[m.secondary]:[];
+ for(const sec of secondary){
+  const effect=m.id==='triattack'?'quemar, paralizar o congelar al rival':m.id==='secretpower'?'provocar el efecto del terreno':effectText(sec);
+  if(effect)out.push((sec.chance??100)+'% de '+effect+'.');
+ }
+ if(!out.length)out.push(m.category==='Status'?'Movimiento de apoyo o de estado.':m.flags?.contact?'Ataque de contacto.':'Ataque a distancia.');
+ return out.join(' ');
 }
