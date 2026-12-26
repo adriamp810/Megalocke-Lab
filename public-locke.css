@@ -19,3 +19,5 @@
 .public-table{overflow:auto}.public-table table{width:100%;min-width:310px;font-size:.85rem}.public-table th,.public-table td{padding:7px 5px;text-align:left}
 .public-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.public-control .mini{flex-basis:100%}
 @media(max-width:420px){.public-dialog main{padding:12px}.public-dialog .public-head{padding:12px}.public-stats{gap:4px}}
+
+.public-dialog,.public-dialog .public-head{background:#4a2374;border-color:#bd89ec}.public-dialog .public-head h2,.public-card strong,.public-cover h2,.public-player h3,.public-player h4{color:#ffc2ef}.public-card,.public-notice,.public-cover,.public-player{background:#6535a0;border-color:#d09bea}.public-card,.public-card small,.public-notice{color:#fff1ff}.public-stats div,.public-progress,.public-search input{background:#32174e;border-color:#b687e6}.public-stats strong{color:#ffb4e8}
