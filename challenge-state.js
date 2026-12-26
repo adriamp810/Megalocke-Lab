@@ -1,4 +1,4 @@
-import {CHAMPIONS,dayKey,weekKey,POINTS,seasonForDay} from './champions.js?build=season1';
+import {CHAMPIONS,dayKey,weekKey,POINTS,seasonForDay} from './champions.js?build=level75';
 export const zeroPoints=()=>Object.fromEntries(['general',...CHAMPIONS.map(c=>c.id)].map(k=>[k,0]));
 export const emptyChallenges=()=>({version:1,nickname:'',days:{},weeks:{},seasons:{},total:zeroPoints()});
 function addPoints(points,id,amount){points[id]+=amount;points.general+=amount;}
@@ -18,9 +18,9 @@ export function cleanChallenges(raw){
 }
 export function gameAt(book,day,id){return book.days[day]?.[id]||{attempts:0,points:0,won:false,active:null,results:[]}}
 function ensure(book,day,id){book.days[day]??={};return book.days[day][id]??={attempts:0,points:0,won:false,active:null,results:[]}}
-export function startAttempt(book,day,id,seed){
+export function startAttempt(book,day,id,seed,battleConfig=null){
  const g=ensure(book,day,id);if(day!==dayKey())throw Error('El reto del día ha cambiado.');if(g.won||g.attempts>=3||g.active)throw Error('No quedan intentos disponibles.');
- g.attempts++;g.active={id:crypto.randomUUID(),seed,actions:[],attempt:g.attempts,bagFrom:0};return g.active;
+ g.attempts++;g.active={id:crypto.randomUUID(),seed,actions:[],attempt:g.attempts,bagFrom:0};if(battleConfig)g.active.battleConfig=JSON.parse(JSON.stringify(battleConfig));return g.active;
 }
 export function saveAction(book,day,id,attemptId,command){const g=ensure(book,day,id);if(!g.active||g.active.id!==attemptId)throw Error('El combate activo ha cambiado.');if(g.active.actions.length>=400)throw Error('Límite de turnos alcanzado.');g.active.actions.push(command);return g.active;}
 // Old saves did not mark forfeits explicitly. Only a defeat with no surviving

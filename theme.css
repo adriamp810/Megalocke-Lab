@@ -68,3 +68,32 @@ input,select,textarea{background:#1b1426;border-color:var(--border);color:var(--
 .retro-seen{display:flex;align-items:flex-end;gap:1px;height:16px}.retro-seen img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}.retro-seen img.faint{filter:grayscale(1);opacity:.5}.retro-seen i{display:block;width:11px;height:11px;border:1px solid #333;border-radius:50%;background:linear-gradient(#b9494d 48%,#e0e0e0 49%);position:relative;margin:0 2px 2px}.retro-seen i:after{content:"";position:absolute;left:50%;top:50%;border:1px solid #333;width:4px;height:4px;background:white;border-radius:50%;transform:translate(-50%,-50%)}
 @keyframes retro-flash{0%,55%{filter:brightness(0) invert(1);transform:translateX(4px)}25%,75%{filter:brightness(0) invert(1);transform:translateX(-4px)}100%{filter:none;transform:none}}
 @media(max-width:480px){.retro-console{width:84%}.retro-stage{aspect-ratio:1.78}.retro-controls{padding:6px 8px;gap:6px}.retro-move{min-height:115px;padding:8px;gap:4px}.retro-teaminfo .retro-img{height:38px}.retro-teaminfo b{font-size:8px}.retro-switch{font-size:8px}.retro-message{border-width:5px;min-height:52px;padding:8px 14px 8px 8px}.retro-top{min-height:56px;padding:6px 13px}.retro-count>strong{font-size:42px}.retro-count>span{font-size:14px}.retro-count small{font-size:10px}.retro-balls .retro-seen img{width:16px;height:16px}.retro-balls .retro-seen{height:15px}.retro-potions{font-size:7px}}
+
+/* Texto de combate y acceso directo al equipo. */
+.retro-message{--narration:#836ab0;--narration-bg:#fff9e6;position:relative;min-height:74px;padding:12px 24px 12px 14px;background:var(--narration-bg);border:4px solid var(--narration);border-radius:8px;box-shadow:inset 0 0 0 2px #f4d791,inset 0 0 0 4px #fff9e6,0 0 0 2px #302346;color:#2b203e;font-weight:800;line-height:1.28;margin:5px 3px}
+.retro-message::before{content:'✦';position:absolute;top:-9px;left:8px;color:#ffe277;font-size:16px;text-shadow:0 1px 2px #4c3267}
+.retro-message[data-kind="attack"]{--narration:#6a4da3;--narration-bg:#f8edff}
+.retro-message[data-kind="damage"]{--narration:#bc4d5e;--narration-bg:#fff1ec}
+.retro-message[data-kind="critical"]{--narration:#bb7b26;--narration-bg:#fff0c4}
+.retro-message[data-kind="heal"]{--narration:#398756;--narration-bg:#e9fff0}
+.retro-message[data-kind="brn"]{--narration:#bc4d41;--narration-bg:#ffe8dd}
+.retro-message[data-kind="par"]{--narration:#b18b25;--narration-bg:#fff5be}
+.retro-message[data-kind="slp"]{--narration:#6b7796;--narration-bg:#eaf0fb}
+.retro-message[data-kind="frz"]{--narration:#338ba5;--narration-bg:#e7f8ff}
+.retro-message[data-kind="psn"],.retro-message[data-kind="tox"]{--narration:#8d3ba4;--narration-bg:#f6e5ff}
+.retro-view-team{min-height:32px;padding:5px 10px!important;border:1px solid #e4c15b!important;background:#3c2a52!important;color:#ffe17a!important;font-size:12px!important;font-weight:800!important}
+.retro-teamcard.retro-teaminfo{gap:4px;padding:5px 2px;border-radius:6px;border:1px solid #88769c;background:#43364f;color:#fff;cursor:pointer;min-height:76px;text-align:center;align-content:center;box-shadow:inset 0 1px 0 #ffffff20}
+.retro-teamcard.retro-teaminfo:hover:not(:disabled),.retro-teamcard.retro-teaminfo:focus-visible:not(:disabled){outline:2px solid #f6d84e;outline-offset:1px;background:#58446c}
+.retro-teamcard.retro-teaminfo small{font-size:9px;font-weight:700;color:#f6d84e;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.retro-teamcard.retro-teaminfo.active{background:#ffefb8;color:#302346;border:2px solid #e5ba43;opacity:1}
+.retro-teamcard.retro-teaminfo.active small{color:#564127}
+.retro-teamcard.retro-teaminfo:disabled:not(.active){cursor:not-allowed;opacity:.5}
+.retro-team-inspect{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.retro-team-inspect .retro-teaminfo{min-height:108px;padding:8px 4px}
+.retro-team-inspect .retro-teaminfo .retro-img{height:62px}
+.retro-team-inspect .retro-teaminfo b{font-size:12px}
+.retro-team-inspect .retro-teaminfo.faint{opacity:1;filter:none}
+.retro-team-inspect .retro-teaminfo.faint .retro-img{filter:grayscale(1)}
+.retro-dialog-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.retro-dialog-actions .btn{font-size:12px;padding:6px 9px}
+@media(max-width:480px){.retro-console{width:100%}.retro-message{min-height:72px;font-size:16px;padding:10px 19px 10px 12px}.retro-team{gap:3px}.retro-teamcard.retro-teaminfo{padding:4px 2px;min-height:68px}.retro-teamcard.retro-teaminfo small{font-size:8px}.retro-team-inspect{gap:7px}.retro-team-inspect .retro-teaminfo{min-height:103px}.retro-team-inspect .retro-teaminfo b{font-size:12px}}

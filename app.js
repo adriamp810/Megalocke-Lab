@@ -1,8 +1,8 @@
 "use strict";
 import {createPublicCode,validCode,makePublicRecord,mountPublicViewer} from "./public-locke.js?build=lockelab2";
 import * as cloud from './cloud.js?build=pal1';
-import {cleanChallenges,prune,rankData} from './challenge-state.js?build=season1';
-import {dayKey,weekKey} from './champions.js?build=season1';
+import {cleanChallenges,prune,rankData} from './challenge-state.js?build=level75';
+import {dayKey,weekKey} from './champions.js?build=level75';
 import {GAMES,GROUPS,adjustedCap,captureZones,routeKey} from './catalog.js?build=zones2';
 const KEY="locke-lab-v1", $=s=>document.querySelector(s), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const DEFAULT_EVENTS=["Vida extra","Cambia un miembro del equipo","Captura adicional","Pierde una vida","Intercambio libre","Sin efecto","Prohibido usar objetos en el próximo combate","Elige un tipo para tu próxima captura"];
@@ -91,7 +91,7 @@ function savedCard(c){const g=gameOf(c),s=c.state,p=s.players.find(x=>x.id===s.a
 function renderHub(){if(!session||!library)return;if(retoCleanup){retoCleanup();retoCleanup=null}retoMountGeneration++;const v=$("#home-view");if(wizard.step==='retos'){
     v.innerHTML='<div class="hub-toolbar">'+hubBtn('← Menú principal','home')+'</div><div id="retos-view"><p class="mini">Cargando los retos…</p></div>';
     const ctx=session,g=retoMountGeneration,root=$('#retos-view');
-    import('./retos.js?build=effects2').then(({mountRetos})=>{
+    import('./retos.js?build=expert2').then(({mountRetos})=>{
       const valid=()=>ctx===session&&wizard.step==='retos'&&g===retoMountGeneration&&!$('#home-shell').hidden;
       if(!valid())return;
       retoCleanup=mountRetos(root,{
