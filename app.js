@@ -60,7 +60,7 @@ function unlockHome(){const h=$("#home-shell");h.hidden=false;h.inert=false;h.st
 function accountName(){return pendingName||cloud.userLabel(account)}
 function rankingUsername(){const n=String(account?.displayName||pendingName||'').trim();return n&&!n.includes('@')?n.slice(0,40):'Jugador'}
 function showHub(reset=true){if(!session||!library)return;if(spinning){toast('Espera a que termine el giro.');return}if(state&&campaign)campaign.state=state;campaign=null;state=null;lockGame();gate.hidden=true;unlockHome();if(reset)wizard={step:'home',mode:null,gameId:null,continuation:null};$("#home-account").textContent=accountName();history.replaceState(null,'',location.pathname+location.search);renderHub();window.scrollTo(0,0)}
-function openCampaign(c){if(!session||!library?.campaigns.includes(c))return;if(library.campaigns.length>1){toast('Borra las otras partidas antes de continuar.');return;}campaign=c;state=c.state;normalizeStage();rotation=0;page='rutas';lockHome();unlockGame();gate.hidden=true;$("#account-user").textContent=accountName();render();window.scrollTo(0,0)}
+function openCampaign(c){if(!session||!library?.campaigns.includes(c))return;if(library.campaigns.length>1){toast('Borra las otras partidas antes de continuar.');return;}campaign=c;state=c.state;document.documentElement.dataset.section='locke';normalizeStage();rotation=0;page='rutas';lockHome();unlockGame();gate.hidden=true;$("#account-user").textContent=accountName();render();window.scrollTo(0,0)}
 const hubBtn=(label,action,attrs='',cls='ghost')=>`<button class="btn ${cls}" data-hub="${action}" ${attrs}>${label}</button>`;
 const hubHeader=(title,desc,back='home')=>`<div class="hub-toolbar">${hubBtn('← Volver',back)}<span class="mini">${esc(wizard.mode?modeLabel(wizard.mode):'')}</span></div><h1>${esc(title)}</h1><p>${esc(desc)}</p>`;
 function publicControl(c){
@@ -88,7 +88,7 @@ async function togglePublic(c){
  }finally{publicBusy=false}
 }
 function savedCard(c){const g=gameOf(c),s=c.state,p=s.players.find(x=>x.id===s.active)||s.players[0];return `<article class="saved-card"><span class="tag">${esc(modeLabel(s.mode))} ${c.completed?'· Finalizada':'· En curso'}</span><h3>${esc(s.name)}</h3><span class="mini">${esc(g?g.label+' · '+g.region:'Juego sin asignar (guardado anterior)')}</span><span class="mini">${p.medals}/${s.goal} ${g?.kind==='alola'?'desafíos':'medallas'}${s.mode==='Normal'?'':` · ${p.lives} vidas`}${c.history.length?` · ${c.history.length} juegos anteriores`:''}</span>${hubBtn(c.completed?'Ver aventura':'Continuar partida','resume',`data-id="${esc(c.id)}" ${library.campaigns.length>1?'disabled':''}`,'primary')}${c.completed&&s.mode==='Megalocke'&&library.campaigns.length===1?hubBtn('Seguir a otro juego','continue',`data-id="${esc(c.id)}"`):''}${hubBtn('Borrar partida','delete-campaign',`data-id="${esc(c.id)}"`,'danger')}${library.campaigns.length===1?publicControl(c):''}</article>`}
-function renderHub(){if(!session||!library)return;if(retoCleanup){retoCleanup();retoCleanup=null}retoMountGeneration++;const v=$("#home-view");if(wizard.step==='retos'){
+function renderHub(){if(!session||!library)return;document.documentElement.dataset.section=['locke-home','mode','games','config'].includes(wizard.step)?'locke':wizard.step==='retos'?'reto':'home';if(retoCleanup){retoCleanup();retoCleanup=null}retoMountGeneration++;const v=$("#home-view");if(wizard.step==='retos'){
     v.innerHTML='<div class="hub-toolbar">'+hubBtn('← Menú principal','home')+'</div><div id="retos-view"><p class="mini">Cargando los retos…</p></div>';
     const ctx=session,g=retoMountGeneration,root=$('#retos-view');
     import('./retos.js?build=masterball1').then(({mountRetos})=>{
@@ -243,7 +243,7 @@ window.addEventListener("hashchange",()=>{if(!signedIn())return;const p=location
 let authMode='login', authBusy=false;
 const gate=$("#account-gate"), form=$("#account-form"), authMsg=$("#account-message");
 function message(text,error=false){authMsg.textContent=text;authMsg.classList.toggle('error',error)}
-function showGate(title,intro,actions=false){gate.hidden=false;lockGame();lockHome();form.hidden=true;$("#account-title").textContent=title;$("#account-intro").textContent=intro;$("#account-load-actions").hidden=!actions;message('')}
+function showGate(title,intro,actions=false){document.documentElement.dataset.section='home';gate.hidden=false;lockGame();lockHome();form.hidden=true;$("#account-title").textContent=title;$("#account-intro").textContent=intro;$("#account-load-actions").hidden=!actions;message('')}
 function setMode(mode){
   authMode=mode;const reg=mode==='register', reset=mode==='recover';
   showGate(reg?'Crea tu cuenta':reset?'Recupera tu contraseña':'Bienvenido a Locke Lab',reg?'Guarda tu aventura y accede desde cualquier dispositivo.':reset?'Te enviaremos un enlace al correo de tu cuenta.':'Inicia sesión para continuar con tu partida.');

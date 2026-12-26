@@ -21,3 +21,14 @@
 @media(max-width:420px){.public-dialog main{padding:12px}.public-dialog .public-head{padding:12px}.public-stats{gap:4px}}
 
 .public-dialog,.public-dialog .public-head{background:#4a2374;border-color:#bd89ec}.public-dialog .public-head h2,.public-card strong,.public-cover h2,.public-player h3,.public-player h4{color:#ffc2ef}.public-card,.public-notice,.public-cover,.public-player{background:#6535a0;border-color:#d09bea}.public-card,.public-card small,.public-notice{color:#fff1ff}.public-stats div,.public-progress,.public-search input{background:#32174e;border-color:#b687e6}.public-stats strong{color:#ffb4e8}
+
+/* The public Locke explorer follows the adventure identity even when opened
+   from the login screen, and never changes the battle palette. */
+.public-dialog,.public-dialog .public-head{background:#15455b;border-color:#88d5d4}
+.public-dialog .public-head h2,.public-card strong,.public-cover h2,.public-player h3,.public-player h4{color:#a3f1df}
+.public-card,.public-notice,.public-cover,.public-player{background:#1d6075;border-color:#7fc8cf}
+.public-card,.public-card small,.public-notice{color:#efffff}
+.public-stats div,.public-cache,.public-progress,.public-search input{background:#0d3449;border-color:#77b7c8}
+.public-stats strong{color:#adf6de}
+.public-dialog .btn.primary{background:linear-gradient(135deg,#8fead8,#67d6a5);border-color:#b9fae7;color:#103c43}
+.public-dialog .btn.ghost{background:#216b87;border-color:#82cbd6;color:white}
