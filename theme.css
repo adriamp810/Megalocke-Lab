@@ -157,7 +157,7 @@ footer,.hub-footer,.mx-foot{color:#ead3ff}
 .retro-logs{background:#522981;border-color:#ad7de5}.retro-footer{color:#f3d9ff}
 @media(max-width:480px){.hub-welcome{padding:16px 14px}.retro-controls{padding:7px 8px;gap:7px}.retro-move{padding:8px;min-height:110px}.retro-message{min-height:72px;padding:11px 20px 11px 12px}.retro-top .btn,.retro-speed{padding:6px 8px}}
 
-/* Two different identities. Reto retains the Master Ball palette.
+/* Two different identities. Reto uses a red battle theme.
    Locke uses the blue / turquoise / green of an adventure map. */
 .mode-card[data-hub="locke-home"]{background:linear-gradient(135deg,#126fa0,#11866d)!important;border-color:#79ebd0!important;box-shadow:0 5px 0 #103348,0 7px 22px #24ae9a33}
 .mode-card[data-hub="locke-home"] .mode-icon{background:#a4f5d6;color:#124a56}
@@ -194,3 +194,94 @@ footer,.hub-footer,.mx-foot{color:#ead3ff}
 [data-section="locke"] .bar{background:#254856}
 [data-section="locke"] .wheel-center{background:#16485d}
 [data-section="locke"] footer,[data-section="locke"] .hub-footer{color:#c3e5e9}
+
+/* RETO: scarlet and warm red, independent of Locke and semantic battle colors. */
+:root[data-section="reto"]{--bg:#3a100e;--panel:#6a1d18;--panel2:#892a24;--border:#e4807b;--text:#fffafa;--muted:#ffccc9;--accent:#ff998b;--blue:#fcada3;--purple:#ffa6a2}
+[data-section="reto"] .account-gate,[data-section="reto"] .hub{background:radial-gradient(ellipse at 12% 0%,#c23a2f75 0,transparent 58%),radial-gradient(ellipse at 96% 95%,#cb2e1964 0,transparent 52%),#39100e}
+[data-section="reto"] .sidebar{background:linear-gradient(180deg,#72221d,#4a1411);border-color:#e26f68}
+[data-section="reto"] .logo{background:linear-gradient(150deg,#ff7971 0%,#c73931 52%,#fff6f5 54%,#fff6f5 100%);border:2px solid #ffb8b4;color:#631712;box-shadow:0 4px 0 #390a08,0 6px 18px #f479675c}
+[data-section="reto"] .logo span{background:#ff7764}
+[data-section="reto"] .brand .accent,[data-section="reto"] .eyebrow,[data-section="reto"] .mode-icon,[data-section="reto"] .mx-kicker,[data-section="reto"] .mx-my-score{color:#ffbbb1}
+[data-section="reto"] .hub-welcome{background:linear-gradient(128deg,#ba3b34,#a8392c);border:1px solid #f18f88;box-shadow:0 6px 18px #22070640}
+[data-section="reto"] .hub-welcome .eyebrow{background:#ffa396;color:#51130f}
+[data-section="reto"] .hero{background:linear-gradient(125deg,#c3443e,#a93629);border-color:#ef9c96}
+[data-section="reto"] .hero p{color:#fff3f2}
+[data-section="reto"] .account-card,[data-section="reto"] .panel,[data-section="reto"] .stat,[data-section="reto"] .saved-card,[data-section="reto"] .game-group,[data-section="reto"] .wizard-form,[data-section="reto"] .mx-panel,[data-section="reto"] .mx-dialog{background:linear-gradient(145deg,#812722,#601915);border-color:#d76b65;box-shadow:0 5px 16px #1f050433}
+[data-section="reto"] .account-card{border:3px solid #fa8e88}
+[data-section="reto"] .account-card .brand{background:#ad3831}
+[data-section="reto"] .mode-card,[data-section="reto"] .mode-card:nth-child(2),[data-section="reto"] .mode-card:nth-child(3),[data-section="reto"] .reto-home-card{background:linear-gradient(130deg,#c33b33,#a63a30)!important;border-color:#fc9c95!important;box-shadow:0 5px 0 #411310,0 7px 22px #c4382d30}
+[data-section="reto"] .mode-card:nth-child(even){background:linear-gradient(140deg,#b33e2e,#b83831)!important}
+[data-section="reto"] .mode-card .mini{color:#fff3f1}
+[data-section="reto"] .mode-card .mode-icon{background:#fca89c;color:#5f1814}
+[data-section="reto"] .primary,[data-section="reto"] .btn.primary{background:linear-gradient(135deg,#ff9d8f,#ef7262);border-color:#ffcdc6;color:#46120e;box-shadow:0 3px 0 #88241b}
+[data-section="reto"] .ghost,[data-section="reto"] .icon-btn,[data-section="reto"] .btn.ghost{background:#a53731;border-color:#f4958f}
+[data-section="reto"] .ghost:hover,[data-section="reto"] .icon-btn:hover,[data-section="reto"] .nav-btn:hover{background:#be4a42}
+[data-section="reto"] .nav-btn{color:#fff1f0}
+[data-section="reto"] .nav-btn.active{background:#bb3c2a;box-shadow:inset 4px 0 #ffbeb5}
+[data-section="reto"] input,[data-section="reto"] select,[data-section="reto"] textarea,[data-section="reto"] .mx input{background:#501714;border-color:#de7a74;color:#fff8f7;accent-color:#ff9383}
+[data-section="reto"] .wheel-config{background:#8b2822}
+[data-section="reto"] .game-choice{background:#a73832;border-color:#e28782}
+[data-section="reto"] .cap-display,[data-section="reto"] .locke-overview-stats>span,[data-section="reto"] .milestone-row.next{background:#b13c34;border-color:#f1a59d}
+[data-section="reto"] .route-card,[data-section="reto"] .history-card,[data-section="reto"] .milestone-row,[data-section="reto"] .slot{background:#7a2621;border-color:#cd635d}
+[data-section="reto"] .route-card.route-missed{background:#6f2b20;border-color:#ff9b89}
+[data-section="reto"] .badge:not(.team):not(.dead):not(.missed){background:#b94a43}
+[data-section="reto"] .badge.missed{background:#b44331;color:#fff5f4}
+[data-section="reto"] .stat-icon,[data-section="reto"] .log-mark,[data-section="reto"] .game-badge,[data-section="reto"] .slot-symbol{background:#ad3c36;color:#ffd8d2}
+[data-section="reto"] .stat .number,[data-section="reto"] .milestone-level,[data-section="reto"] .cap-number{color:#ffcec7}
+[data-section="reto"] footer,[data-section="reto"] .hub-footer,[data-section="reto"] .mx-foot{color:#ffd6d3}
+[data-section="reto"] .mx{--mx-border:#e8878188}
+[data-section="reto"] .mx .mini{color:#ffdad8}
+[data-section="reto"] .mx-hero{background:radial-gradient(ellipse at 82% 25%,#f5897a5c,transparent 54%),linear-gradient(126deg,#c24039,#9c261d);border:1px solid #f39f98;box-shadow:0 5px 0 #521512}
+[data-section="reto"] .mx-hero h1 span,[data-section="reto"] .mx-emblem{color:#ffc8c0}
+[data-section="reto"] .mx-badges span{background:#fbb3a8;color:#511712;border-color:#ffebe8}
+[data-section="reto"] .mx-champion-card{background:radial-gradient(ellipse at 70% 22%,color-mix(in srgb,var(--champ) 48%,transparent),transparent 66%),linear-gradient(148deg,#9e322d,#74221d);border-color:#fbaea8;box-shadow:0 4px 0 #3e110f,0 6px 16px #1b050445}
+[data-section="reto"] .mx-champion-button{background:linear-gradient(90deg,#ee6f5d,#ce5044);color:#3b110e;border:1px solid #ffd8d3}
+[data-section="reto"] .mx-stats>div,[data-section="reto"] .mx-points-rule{background:#a33933;border-color:#e78982}
+[data-section="reto"] .mx-stats b,[data-section="reto"] .mx-points-rule span,[data-section="reto"] .mx-rank,[data-section="reto"] .mx-table b{color:#fff5f4}
+[data-section="reto"] .mx-table li,[data-section="reto"] .mx-history li,[data-section="reto"] .mx-boss-card,[data-section="reto"] .mx-catalog-grid article,[data-section="reto"] .mx-variant,[data-section="reto"] .mx-stat-list>div,[data-section="reto"] .mx-stats-moves>div,[data-section="reto"] .mx-logs li{background:#882923}
+[data-section="reto"] .mx-tabs .selected{background:#ffa699;border-color:#ffe6e2;color:#4f1814}
+[data-section="reto"] .mx-stat-list i{background:#e8887e4d}
+[data-section="reto"] .mx-variant>span,[data-section="reto"] .mx-logs .turn{color:#ffbdb3}
+[data-section="reto"] #home-shell:has(.retro-battle){background:#451311}
+[data-section="reto"] .retro-battle:has(.retro-console){background:#551815}
+[data-section="reto"] .retro-top{background:linear-gradient(105deg,#aa322c,#ac3d2f);border-bottom:4px solid #ff9585;box-shadow:0 2px 6px #25080775}
+[data-section="reto"] .retro-top .btn,[data-section="reto"] .retro-speed{background:#b63e36;border:1px solid #f6beb8;box-shadow:0 2px 0 #681a15}
+[data-section="reto"] .retro-speed{background:#fc9485;color:#401511}
+[data-section="reto"] .retro-count>strong{color:#fff2f1;text-shadow:1px 2px 0 #6f221c}
+[data-section="reto"] .retro-count>span,[data-section="reto"] .retro-count small{color:#fff2f0}
+[data-section="reto"] .retro-console{background:#73231e;box-shadow:0 3px 0 #350d0b}
+[data-section="reto"] .retro-hud{--hud:#fff7f6;--hud-edge:#bc3730;--hud-text:#461815;background:#fff7f6;color:#461815;border:2px solid #bc3730;box-shadow:2px 3px 0 #4d1814c7}
+[data-section="reto"] .retro-name strong,[data-section="reto"] .retro-name span,[data-section="reto"] .retro-life,[data-section="reto"] .retro-hp-line>b{color:#461815}
+[data-section="reto"] .retro-bar{background:#e5b5b3;border-color:#90342f;box-shadow:0 0 0 1px #fff4f3}
+[data-section="reto"] .retro-controls{background:linear-gradient(160deg,#78231e,#611d19)}
+[data-section="reto"] .retro-move-heading{background:linear-gradient(90deg,#bc423a,#c03f2d);border:1px solid #ec9d97}
+[data-section="reto"] .retro-move-heading span{color:#fff4f3}
+[data-section="reto"] .retro-move{background:color-mix(in srgb,var(--move,#8fb8ee) 82%,#fff4f3);border:2px solid color-mix(in srgb,var(--move) 65%,#72231d);box-shadow:0 3px 0 #451311}
+[data-section="reto"] .retro-move-badges .retro-category{background:#fff2f1;color:#5a221e;border-color:#e68f89}
+[data-section="reto"] .retro-message{--narration:#fbaaa0;--narration-bg:#b33730;background:linear-gradient(130deg,var(--narration-bg),color-mix(in srgb,var(--narration-bg) 91%,#f88171));box-shadow:0 3px 0 #51130f,inset 0 1px 0 #fff6;text-shadow:0 1px 2px #2d0b0970}
+[data-section="reto"] .retro-message::before{background:#dd5847;border:1px solid #ffc2b9}
+[data-section="reto"] .retro-message i{color:#ffe4e0}
+[data-section="reto"] .retro-message[data-kind="attack"]{--narration:#ffab9f;--narration-bg:#b23b32}
+[data-section="reto"] .retro-message[data-kind="switch"],[data-section="reto"] .retro-message[data-kind="boost"],[data-section="reto"] .retro-message[data-kind="field"]{--narration:#ffcac3;--narration-bg:#b13d36}
+[data-section="reto"] .retro-view-team{background:linear-gradient(135deg,#ffa598,#e07a6e)!important;color:#451411!important;border:1px solid #fff2f0!important;box-shadow:0 2px 0 #6f211b}
+[data-section="reto"] .retro-teamcard.retro-teaminfo{background:linear-gradient(166deg,#c74c45,#942f29);border:1px solid #f9a6a0;box-shadow:0 2px 0 #511511}
+[data-section="reto"] .retro-teamcard.retro-teaminfo small{color:#ffddd9}
+[data-section="reto"] .retro-teamcard.retro-teaminfo.active{background:#fff6f5;color:#5e1c18;border:2px solid #ffa295}
+[data-section="reto"] .retro-teamcard.retro-teaminfo.active small{color:#80352e}
+[data-section="reto"] .retro-teamcard.retro-teaminfo:hover:not(:disabled),[data-section="reto"] .retro-teamcard.retro-teaminfo:focus-visible:not(:disabled){background:#c0574d}
+[data-section="reto"] .retro-mini-hp{background:#71221d}
+[data-section="reto"] .retro-logs{background:#852a25;border-color:#ea7e78}
+[data-section="reto"] .retro-footer{color:#ffdcd9}
+.mode-card[data-hub="retos"]{background:linear-gradient(135deg,#bd253d,#8c1932)!important;border-color:#ffc1ba!important;box-shadow:0 5px 0 #4e0b18,0 7px 22px #cf304330}
+.mode-card[data-hub="retos"] .mode-icon{background:#ffb5ad;color:#70172a}
+
+/* Keep combat feedback identifiable by its original status colors. */
+[data-section="reto"] .retro-message[data-kind="damage"],[data-section="reto"] .retro-message[data-kind="faint"]{--narration:#ff9cae;--narration-bg:#95334f}
+[data-section="reto"] .retro-message[data-kind="critical"]{--narration:#ffd19b;--narration-bg:#805017}
+[data-section="reto"] .retro-message[data-kind="heal"]{--narration:#a0f4bd;--narration-bg:#276e49}
+[data-section="reto"] .retro-message[data-kind="brn"]{--narration:#ffa796;--narration-bg:#984235}
+[data-section="reto"] .retro-message[data-kind="par"]{--narration:#ffe092;--narration-bg:#75601c}
+[data-section="reto"] .retro-message[data-kind="slp"]{--narration:#d8d6fb;--narration-bg:#525476}
+[data-section="reto"] .retro-message[data-kind="frz"]{--narration:#8de9ff;--narration-bg:#236a89}
+[data-section="reto"] .retro-message[data-kind="psn"],[data-section="reto"] .retro-message[data-kind="tox"]{--narration:#e8a9ff;--narration-bg:#7b318d}
+[data-section="reto"] .mx-champion-card{border-top-color:var(--champ)}
