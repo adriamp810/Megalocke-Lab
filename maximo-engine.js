@@ -1,19 +1,22 @@
-import {pool} from './maximo-pool.js?build=maximo1';
+import {pool as legacyPool} from './maximo-pool.js?build=maximo1';
+import {pool} from './maximo-pool-expert.js?build=expert1';
+import {expertChoice} from './ai-expert.js?build=expert2';
+const aiVersions=new WeakMap();
 const STATS=['hp','atk','def','spa','spd','spe'];
 const IVS=Object.fromEntries(STATS.map(x=>[x,31]));
-export const LEVEL=80, MODE='aleatorio';
+export const LEVEL=80, PLAYER_LEVEL=75, MODE='aleatorio';
 const statObject=arr=>Object.fromEntries(STATS.map((k,i)=>[k,arr[i]]));
-const toSet=(entry)=>{const [species,sets]=entry,[ability,item,moves,evs,ivs,gender,nature]=sets[0];return {species,name:species,level:LEVEL,ability,item,moves:[...moves],evs:statObject(evs),ivs:statObject(ivs),gender:gender||undefined,nature}};
+const toSet=(entry,level=PLAYER_LEVEL)=>{const [species,sets]=entry,[ability,item,moves,evs,ivs,gender,nature]=sets[0];return {species,name:species,level,ability,item,moves:[...moves],evs:statObject(evs),ivs:statObject(ivs),gender:gender||undefined,nature}};
 export function getSeed(){return Array.from(crypto.getRandomValues(new Uint16Array(4)))}
 export function prng(seed){let s=seed.reduce((a,b)=>Math.imul(a^b,2654435761)>>>0,2166136261);return ()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 export function catalog(){return pool.map(([name,sets])=>({name,sets:sets.map(set=>toSet([name,[set]]))}))}
-export function randomTeam(sim,seed){const rng=prng(seed),dex=sim.Dex.forGen(6);let choices=pool.slice(),out=[],used=new Set();
- while(out.length<6&&choices.length){let i=Math.floor(rng()*choices.length);const [name,sets]=choices.splice(i,1)[0];const set=toSet([name,[sets[Math.floor(rng()*sets.length)]]]),s=dex.species.get(set.species);if(used.has(s.baseSpecies)||s.isMega||s.isPrimal||s.battleOnly||s.gen>6)continue;used.add(s.baseSpecies);out.push(set)}return out}
-export function newBattle(sim,seed,team,champion){
+export function randomTeam(sim,seed,level=PLAYER_LEVEL){const rng=prng(seed),dex=sim.Dex.forGen(6);let choices=(level===LEVEL?legacyPool:pool).slice(),out=[],used=new Set();
+ while(out.length<6&&choices.length){let i=Math.floor(rng()*choices.length);const [name,sets]=choices.splice(i,1)[0];const set=toSet([name,[sets[Math.floor(rng()*sets.length)]]],level),s=dex.species.get(set.species);if(used.has(s.baseSpecies)||s.isMega||s.isPrimal||s.battleOnly||s.gen>6)continue;used.add(s.baseSpecies);out.push(set)}return out}
+export function newBattle(sim,seed,team,champion,aiVersion){
  const b=new sim.Battle({formatid:'gen6customgame',seed,name:'Reto '+champion.name});
  b.setPlayer('p1',{name:'Jugador',team:team||randomTeam(sim,seed)});
  b.setPlayer('p2',{name:champion.name,team:champion.team.map(x=>({...x,level:LEVEL,ivs:{...IVS},moves:[...x.moves]}))});
- b.choose('p1','team 123456');b.choose('p2','team 123456');return b;
+ b.choose('p1','team 123456');b.choose('p2','team 123456');aiVersions.set(b,aiVersion||(team?.[0]?.level===LEVEL?'legacy':'expert2'));return b;
 }
 export function choices(side){
  const req=side.activeRequest;if(!req||req.wait)return [];
@@ -92,12 +95,13 @@ function restoreChampion(b){
  p.cureStatus();if(p.removeVolatile('confusion'))b.add('-end',p,'confusion','[silent]');
  return true;
 }
+export function championChoice(sim,b){return aiVersions.get(b)==='expert2'?expertChoice(sim,b,choices(b.p2),pool):supremeChoice(sim,b)}
 export function advance(sim,b,command){
  if(b.ended)return;const legal=choices(b.p1);if(!legal.some(a=>a.command===command))throw Error('Movimiento no disponible.');
  const restored=restoreChampion(b);
- if(!restored){const ai=supremeChoice(sim,b);if(ai&&!b.choose('p2',ai))throw Error('La IA no ha podido elegir.')}
+ if(!restored){const ai=championChoice(sim,b);if(ai&&!b.choose('p2',ai))throw Error('La IA no ha podido elegir.')}
  if(!b.choose('p1',command))throw Error('El movimiento no está disponible.');
- for(let count=0;!b.ended&&b.p1.activeRequest?.wait&&count<10;count++){let next=supremeChoice(sim,b);if(!next||!b.choose('p2',next))break;}
+ for(let count=0;!b.ended&&b.p1.activeRequest?.wait&&count<10;count++){let next=championChoice(sim,b);if(!next||!b.choose('p2',next))break;}
  if(b.turn>250&&!b.ended)b.tie();b.sendUpdates();
  return b;
 }
